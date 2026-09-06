@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import AOS from 'aos';
-import { Award, ArrowUpRight } from 'lucide-react';
+import { Award, ArrowUpRight, Briefcase, GraduationCap } from 'lucide-react';
 import { internships, education, certifications, profile } from './portfolioData';
+
+const TIMELINE = [
+  ...internships.map((item) => ({ ...item, kind: 'internship' })),
+  ...certifications.map((item) => ({ ...item, kind: 'certification' })),
+  { ...education, kind: 'education' },
+].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+
+const KIND_META = {
+  internship: { label: 'Internship', icon: Briefcase },
+  education: { label: 'Education', icon: GraduationCap },
+  certification: { label: 'Certification', icon: Award },
+};
 
 export default function About() {
   const heroRef = useRef(null);
@@ -23,7 +35,7 @@ export default function About() {
   };
 
   return (
-    <div className="bg-[#0B1220] text-[#E7ECF3] min-h-screen">
+    <div className="bg-ink text-paper min-h-screen">
       <style>{`
         @keyframes drift {
           0%, 100% { transform: translate(0, 0) scale(1); }
@@ -49,8 +61,8 @@ export default function About() {
           position: absolute;
           inset: 0;
           background-image:
-            linear-gradient(rgba(231,236,243,0.05) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(231,236,243,0.05) 1px, transparent 1px);
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
           background-size: 42px 42px;
           mask-image: radial-gradient(ellipse 70% 55% at 25% 15%, black 40%, transparent 90%);
           pointer-events: none;
@@ -91,95 +103,79 @@ export default function About() {
             About
           </p>
           <h1
-            className="hero-line text-3xl md:text-4xl font-semibold mb-8"
+            className="hero-line font-display text-3xl md:text-4xl font-semibold mb-8"
             style={{ animationDelay: '0.1s' }}
           >
             A bit more background
           </h1>
 
           <p
-            className="hero-line text-white/65 leading-relaxed mb-4"
+            className="hero-line text-paper/65 leading-relaxed mb-4"
             style={{ animationDelay: '0.2s' }}
           >
-            I'm {profile.name}, a Computer Science Engineering student at Christ College of
-            Engineering and Technology, Puducherry, with hands-on experience across React, Java,
-            RESTful API design, responsive interfaces, and more recently, AI-assisted development.
+            I'm {profile.name}, a Computer Science Engineering graduate (B.Tech, Christ College of
+            Engineering and Technology, Puducherry) currently working as a Software Developer Intern
+            at P9 Technologies, with hands-on experience across React, Angular, Java, .NET, RESTful
+            API design, responsive interfaces, and AI-assisted development.
           </p>
           <p
-            className="hero-line text-white/65 leading-relaxed mb-16"
+            className="hero-line text-paper/65 leading-relaxed mb-16"
             style={{ animationDelay: '0.3s' }}
           >
-            I've interned at LittleTake building React front ends and at Femtosoft Technologies
-            building Spring Boot backends. Outside of coursework I experiment with tools like
-            Claude Code, build small agentic systems, and turn ideas into working full-stack apps.
+            Before that, I interned at Femtosoft Technologies building Spring Boot backends and
+            at LittleTake building React front ends. I like experimenting with tools like Claude Code,
+            building small agentic systems, and turning ideas into working full-stack apps.
           </p>
         </div>
       </div>
 
       <div className="max-w-3xl mx-auto px-6 pb-20 md:pb-28">
-        {/* Internships */}
-        <section className="mb-16">
-          <h2 className="text-xl font-semibold mb-6" data-aos="fade-up">Internships</h2>
-          <div className="space-y-5">
-            {internships.map((role, i) => (
-              <div
-                key={role.role}
-                className="rounded-xl border border-white/10 bg-white/[0.02] p-6 hover:border-amber-400/30 hover:-translate-y-0.5 transition-all duration-200"
-                data-aos="fade-up"
-                data-aos-delay={i * 80}
-              >
-                <div className="flex items-baseline justify-between flex-wrap gap-2 mb-1">
-                  <h3 className="font-semibold text-[#E7ECF3]">{role.role}</h3>
-                  <span className="font-mono text-xs text-white/40">{role.period}</span>
-                </div>
-                <p className="text-amber-400 text-sm font-medium mb-3">{role.org}</p>
-                <p className="text-white/60 text-sm leading-relaxed mb-3">{role.summary}</p>
-                <a
-                  href={role.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-white/70 hover:text-amber-300 hover:gap-1.5 transition-all duration-200"
-                >
-                  View repository <ArrowUpRight size={14} />
-                </a>
-              </div>
-            ))}
-          </div>
-        </section>
+        <h2 className="font-display text-xl font-semibold mb-8" data-aos="fade-up">Journey</h2>
 
-        {/* Education */}
-        <section className="mb-16">
-          <h2 className="text-xl font-semibold mb-6" data-aos="fade-up">Education</h2>
-          <div
-            className="rounded-xl border border-white/10 bg-white/[0.02] p-6 hover:border-amber-400/30 transition-colors duration-200"
-            data-aos="fade-up"
-          >
-            <h3 className="font-semibold text-[#E7ECF3] mb-1">{education.degree}</h3>
-            <p className="text-amber-400 text-sm font-medium mb-2">{education.school}</p>
-            <p className="text-white/60 text-sm">{education.period} · {education.detail}</p>
-          </div>
-        </section>
+        <div className="relative pl-9">
+          {/* Connecting line */}
+          <div className="absolute left-[7px] top-2 bottom-2 w-px bg-muted" aria-hidden="true" />
 
-        {/* Certifications */}
-        <section>
-          <h2 className="text-xl font-semibold mb-6" data-aos="fade-up">Certifications</h2>
-          <div className="space-y-4">
-            {certifications.map((cert, i) => (
-              <div
-                key={cert.name}
-                className="rounded-xl border border-white/10 bg-white/[0.02] p-5 flex items-start gap-4 hover:border-amber-400/30 hover:-translate-y-0.5 transition-all duration-200"
-                data-aos="fade-up"
-                data-aos-delay={i * 80}
-              >
-                <Award className="text-amber-400 mt-0.5 shrink-0" size={20} />
-                <div>
-                  <h3 className="font-semibold text-[#E7ECF3] text-sm mb-1">{cert.name}</h3>
-                  <p className="text-white/50 text-xs">{cert.org} · {cert.date}</p>
+          <div className="space-y-10">
+            {TIMELINE.map((item, i) => {
+              const meta = KIND_META[item.kind];
+              const Icon = meta.icon;
+              const title = item.role ?? item.name ?? item.degree;
+              const org = item.org ?? item.school ?? null;
+              const period = item.period ?? item.date;
+              const description = item.summary ?? item.detail ?? null;
+
+              return (
+                <div key={`${item.kind}-${title}`} className="relative" data-aos="fade-up" data-aos-delay={i * 70}>
+                  <span className="absolute -left-9 top-0.5 w-3.5 h-3.5 rounded-full bg-gold ring-4 ring-ink" />
+
+                  <div className="flex items-center gap-1.5 mb-1.5 font-mono text-[10px] tracking-widest uppercase text-gold">
+                    <Icon size={12} /> {meta.label}
+                  </div>
+
+                  <div className="flex items-baseline justify-between flex-wrap gap-2 mb-1">
+                    <h3 className="font-display font-semibold text-paper">{title}</h3>
+                    <span className="font-mono text-xs text-paper/40">{period}</span>
+                  </div>
+
+                  {org && <p className="text-gold text-sm font-medium mb-2">{org}</p>}
+                  {description && <p className="text-paper/60 text-sm leading-relaxed mb-2">{description}</p>}
+
+                  {item.link && (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-sm text-paper/70 hover:text-amber-300 hover:gap-1.5 transition-all duration-200"
+                    >
+                      View project <ArrowUpRight size={14} />
+                    </a>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );

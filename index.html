@@ -1,26 +1,36 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Set the theme before first paint so there's no flash of the wrong
+         colors: read the saved choice, or fall back to the OS preference. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
 
-    <title>Anbuu Portfolio</title>
+    <!-- Fonts: Fraunces (display/serif, with italic), Inter (body), JetBrains Mono (labels) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
 
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    
-
-    <!-- Tailwind CDN -->
+    <title>Anbu Nagarathinam — Portfolio</title>
   </head>
 
-  <body class="bg-background dark:bg-background-dark text-text dark:text-text-dark font-sans antialiased w-full m-0 p-0 overflow-x-hidden">
+  <body class="antialiased w-full m-0 p-0 overflow-x-hidden">
     <div id="root" class="w-full min-h-screen"></div>
 
-   <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

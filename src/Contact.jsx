@@ -40,7 +40,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="bg-[#0B1220] text-[#E7ECF3] min-h-screen px-6 py-20 md:py-28">
+    <div className="bg-ink text-paper min-h-screen px-6 py-20 md:py-28">
       <style>{`
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(18px); }
@@ -70,7 +70,7 @@ export default function Contact() {
           Contact
         </p>
         <h1
-          className="hero-line text-3xl md:text-4xl font-semibold mb-4"
+          className="hero-line font-display text-3xl md:text-4xl font-semibold mb-4"
           style={{ animationDelay: '0.1s' }}
         >
           Let's talk
@@ -134,7 +134,7 @@ export default function Contact() {
               required
               placeholder="Your name"
               disabled={status === 'sending'}
-              className="w-full px-4 py-3 bg-[#0B1220] border border-white/12 rounded-lg text-sm focus:border-amber-400 focus:outline-none transition-colors disabled:opacity-50"
+              className="w-full px-4 py-3 bg-ink border border-white/12 rounded-lg text-sm focus:border-amber-400 focus:outline-none transition-colors disabled:opacity-50"
             />
           </div>
           <div
@@ -148,7 +148,7 @@ export default function Contact() {
               required
               placeholder="your.email@example.com"
               disabled={status === 'sending'}
-              className="w-full px-4 py-3 bg-[#0B1220] border border-white/12 rounded-lg text-sm focus:border-amber-400 focus:outline-none transition-colors disabled:opacity-50"
+              className="w-full px-4 py-3 bg-ink border border-white/12 rounded-lg text-sm focus:border-amber-400 focus:outline-none transition-colors disabled:opacity-50"
             />
           </div>
           <div
@@ -162,14 +162,14 @@ export default function Contact() {
               required
               placeholder="What are you building?"
               disabled={status === 'sending'}
-              className="w-full px-4 py-3 bg-[#0B1220] border border-white/12 rounded-lg text-sm focus:border-amber-400 focus:outline-none resize-none transition-colors disabled:opacity-50"
+              className="w-full px-4 py-3 bg-ink border border-white/12 rounded-lg text-sm focus:border-amber-400 focus:outline-none resize-none transition-colors disabled:opacity-50"
             />
           </div>
 
           <button
             type="submit"
             disabled={status === 'sending'}
-            className="hero-line w-full px-6 py-3 rounded-lg bg-amber-400 text-[#0B1220] font-semibold text-sm hover:bg-amber-300 hover:scale-[1.02] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+            className="hero-line w-full px-6 py-3 rounded-lg bg-amber-400 text-ink font-semibold text-sm hover:bg-amber-300 hover:scale-[1.02] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
             style={{ animationDelay: '0.82s' }}
           >
             {status === 'sending' ? (

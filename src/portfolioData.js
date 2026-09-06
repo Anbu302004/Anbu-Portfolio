@@ -8,7 +8,7 @@ export const profile = {
   email: 'anbunagarathinam30@gmail.com',
   phone: '+91 9025468686',
   github: 'https://github.com/Anbu302004',
-  linkedin: 'https://linkedin.com',
+  linkedin: 'https://www.linkedin.com/in/anbu-nagarathinam30/',
   resume: '/RESUME.pdf',
 };
 
@@ -17,14 +17,28 @@ export const profile = {
 // a self-rated "proficiency" score.
 export const skillGroups = [
   { key: 'lang', label: 'Languages', items: ['Java', 'JavaScript'] },
-  { key: 'web', label: 'Web', items: ['React', 'HTML', 'CSS', 'Bootstrap'] },
-  { key: 'backend', label: 'Backend', items: ['Node.js', 'Spring Boot', 'REST APIs'] },
-  { key: 'data', label: 'DataBase', items: ['MySQL'] },
+  { key: 'web', label: 'Web', items: ['React', 'Angular', 'HTML', 'CSS', 'Bootstrap'] },
+  { key: 'backend', label: 'Backend', items: ['Node.js', 'Spring Boot', '.NET', 'REST APIs'] },
+  { key: 'data', label: 'Database', items: ['MySQL', 'SQL Server'] },
   { key: 'tools', label: 'Tooling', items: ['Git', 'GitHub', 'Postman'] },
   { key: 'concepts', label: 'Core Concepts', items: ['OOP', 'DSA', 'MVC'] },
+  { key: 'ai', label: 'AI & APIs', items: ['Claude API', 'OpenAI API', 'Groq AI', 'MCP', 'LLM Integration'] },
 ];
 
 export const projects = [
+  {
+    slug: 'ai-sql-assistant',
+    title: 'AI SQL Assistant',
+    category: 'AI',
+    summary:
+      'LLM-powered SQL assistant that generates, explains, and optimizes queries from natural language, switching between Claude, OpenAI, and Gemini.',
+    details:
+      'Full-stack AI SQL Assistant built during my internship at P9 Technologies, integrating ChatGPT, Claude, and Gemini APIs to generate, explain, and optimize SQL queries from natural-language prompts. Built with Angular, .NET, and SQL Server, with multi-AI provider switching, chat history, favorite messages, and secure API key handling.',
+    tech: ['Angular', '.NET', 'SQL Server', 'OpenAI API', 'Claude API', 'Gemini API'],
+    link: '',
+    demo: 'http://ai.p9technologies.com/login',
+    year: '2026',
+  },
   {
     slug: 'smartmail-agent',
     title: 'SmartMail Agent',
@@ -35,7 +49,7 @@ export const projects = [
       'Final-year project connecting to Gmail over IMAP and running a Perception → Decision → Action loop to sort incoming mail into company folders automatically. Includes a JWT-secured dashboard for monitoring activity, attachment downloading, and dynamic URL handling for deployment. Built with teammates under mentor guidance.',
     tech: ['Node.js', 'Express.js', 'MySQL', 'IMAP', 'JWT'],
     link: 'https://github.com/Anbu302004/SmartMailAgent',
-    demo: '',
+    demo: 'https://project.harikaran.com',
     year: '2026',
   },
   {
@@ -98,16 +112,26 @@ export const projects = [
       'Responsive React interface for browsing movies and viewing details, with REST API integration validated using Postman. Built during an internship at LittleTake, focused on clean component structure and real-world CRUD data flows.',
     tech: ['React', 'HTML', 'CSS', 'REST API'],
     link: 'https://github.com/Anbu302004/Movies-List',
-    demo: '',
+    demo: 'https://movieslist-anbu.vercel.app/',
     year: '2025',
   },
 ];
 
 export const internships = [
   {
+    role: 'Software Developer Intern',
+    org: 'P9 Technologies, Puducherry',
+    period: 'Jul 2026 – Present',
+    sortKey: '2026-07',
+    summary:
+      'Developing and enhancing an AI SQL Assistant using Angular, .NET, and SQL Server, integrating OpenAI, Claude, and Gemini for AI-powered SQL generation, explanation, and optimization.',
+    link: 'http://ai.p9technologies.com/login',
+  },
+  {
     role: 'Java Backend Intern (Spring Boot)',
     org: 'Femtosoft Technologies, Chennai',
     period: 'Jun 2025 – Jul 2025',
+    sortKey: '2025-06',
     summary: 'Built a Spring Boot backend for library operations, including full CRUD API coverage.',
     link: 'https://github.com/Anbu302004/librarymanagementsystem-main',
   },
@@ -115,6 +139,7 @@ export const internships = [
     role: 'Web Developer Intern',
     org: 'LittleTake, Puducherry',
     period: 'Mar 2025 – Apr 2025',
+    sortKey: '2025-03',
     summary: 'Built a responsive movie listing app in React.js, integrated REST APIs, handled frontend CRUD flows.',
     link: 'https://github.com/Anbu302004/Movies-List',
   },
@@ -123,11 +148,13 @@ export const internships = [
 export const education = {
   degree: 'B.Tech. Computer Science Engineering',
   school: 'Christ College of Engineering and Technology, Puducherry',
-  period: 'Nov 2022 – May 2026 (Expected)',
+  period: 'Nov 2022 – May 2026',
   detail: 'CGPA: 8.6',
+  sortKey: '2026-05',
 };
 
 export const certifications = [
-  { name: 'IBM SkillsBuild – Artificial Intelligence (A+)', org: 'IBM SkillsBuild | ICT Academy', date: 'Dec 2025' },
-  { name: 'Mastering Modern Java Programming: Beginner to Pro', org: 'Udemy | 70.5 Hours', date: 'Jun 2026' },
+  { name: 'IBM SkillsBuild – Artificial Intelligence (A+)', org: 'IBM SkillsBuild | ICT Academy', date: 'Dec 2025', sortKey: '2025-12' },
+  { name: 'Mastering Modern Java Programming: Beginner to Pro', org: 'Udemy | 70.5 Hours', date: 'Jun 2026', sortKey: '2026-06' },
+  { name: 'Claude Code Bootcamp: MCP & Agentic AI Workflows', org: 'Udemy | 11 Hours', date: 'Sep 2026', sortKey: '2026-09' },
 ];

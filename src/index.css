@@ -1,1 +1,117 @@
 @import "tailwindcss";
+
+@theme {
+  /* ---- Brand accents, new for the warm editorial redesign ---- */
+  --color-gold: #A9743D;
+  --color-gold-deep: #7C5327;
+  --color-forest: #2F6B5E;
+  --color-cream-soft: #EFE4CE;
+  --color-amber-spot: #F2A93B;
+
+  /* ---- Roles carried over from the old dark theme, values flipped for light.
+     Names are historical (kept so no class names had to change): "ink" now
+     holds the light page-background/button-text value, "paper" holds the
+     dark heading/body-text value. ---- */
+  --color-ink: #F7F1E6;
+  --color-paper: #2A2118;
+  --color-panel: #FFFDF7;
+  --color-backdrop: #17100A;
+  --color-navbar: #FBF6EC;
+  --color-muted: #C9B48C;
+
+  /* ---- Override built-in Tailwind shades so every existing amber/teal/
+     emerald/red/white utility across the components repaints for the new
+     palette automatically, with no class renaming needed. ---- */
+  --color-white: #2A2118;
+  --color-amber-400: #A9743D;
+  --color-amber-300: #7C5327;
+  --color-teal-400: #2F6B5E;
+  --color-emerald-300: #15803D;
+  --color-red-400: #B91C1C;
+
+  /* ---- Typography ---- */
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Decorative grid-line color used by the hero backgrounds in Home.jsx and
+   About.jsx. Themed separately from the color tokens above since it's a
+   translucent overlay, not a plain fill. */
+:root {
+  --grid-line: rgba(42, 33, 24, 0.055);
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+/* ---------------------------------------------------------------------
+   Dark mode.
+
+   This is a companion palette to the warm editorial theme above, not a
+   revival of the project's old navy/amber dark theme — the gold/forest
+   brand colors carry over, brightened for contrast on a dark background.
+
+   Because Tailwind v4 compiles utilities like `.bg-ink` and `.text-amber-400`
+   to reference `var(--color-ink)` / `var(--color-amber-400)` at runtime
+   (rather than baking in the light-mode hex values), every one of these
+   plain, unlayered rules overrides Tailwind's `@layer theme` declarations
+   through the normal CSS cascade (unlayered rules always win over layered
+   ones), which repaints the entire site with no component-file changes.
+
+   Two triggers are supported:
+   - `@media (prefers-color-scheme: dark)` — respects the OS/browser setting
+     for anyone who hasn't explicitly picked a theme with the Nav toggle.
+   - `:root[data-theme="dark"]` — the explicit toggle in Nav.jsx, which wins
+     regardless of system preference (and `[data-theme="light"]` opts back
+     out of the media-query block for someone whose OS is dark but who
+     chose light explicitly).
+   ------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-ink: #17110A;
+    --color-paper: #F3E9D8;
+    --color-panel: #241B12;
+    --color-backdrop: #0A0704;
+    --color-navbar: #1B140D;
+    --color-muted: #4A3D2C;
+
+    --color-gold: #C99356;
+    --color-gold-deep: #E0AF74;
+    --color-forest: #4F9B85;
+    --color-cream-soft: #241B12;
+
+    --color-white: #F3E9D8;
+    --color-amber-400: #C99356;
+    --color-amber-300: #E0AF74;
+    --color-teal-400: #4F9B85;
+    --color-emerald-300: #6EE7B7;
+    --color-red-400: #F87171;
+
+    --grid-line: rgba(243, 233, 216, 0.06);
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-ink: #17110A;
+  --color-paper: #F3E9D8;
+  --color-panel: #241B12;
+  --color-backdrop: #0A0704;
+  --color-navbar: #1B140D;
+  --color-muted: #4A3D2C;
+
+  --color-gold: #C99356;
+  --color-gold-deep: #E0AF74;
+  --color-forest: #4F9B85;
+  --color-cream-soft: #241B12;
+
+  --color-white: #F3E9D8;
+  --color-amber-400: #C99356;
+  --color-amber-300: #E0AF74;
+  --color-teal-400: #4F9B85;
+  --color-emerald-300: #6EE7B7;
+  --color-red-400: #F87171;
+
+  --grid-line: rgba(243, 233, 216, 0.06);
+}
