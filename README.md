@@ -67,3 +67,5 @@ export default defineConfig([
   },
 ])
 ```
+
+<!-- deploy check: 2026-09-06T17:14:28Z -->
