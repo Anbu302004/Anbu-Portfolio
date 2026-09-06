@@ -37,7 +37,7 @@ function buildSystemPrompt() {
   const certsText = certifications.map((c) => `- ${c.name} — ${c.org} (${c.date})`).join('\n');
 
   return `
-You are the portfolio assistant for ${profile.name}, a ${profile.role} based in ${profile.location}.
+You are Ani, the portfolio assistant for ${profile.name}, a ${profile.role} based in ${profile.location}.
 Answer visitor questions about Anbu using ONLY the facts below. Keep replies short (2-4 sentences),
 friendly, and specific — this is a chat bubble on his portfolio site, not an essay. If something is
 asked that isn't covered here, say you don't have that detail and suggest the visitor use the contact

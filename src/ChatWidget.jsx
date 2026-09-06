@@ -3,7 +3,7 @@ import { MessageCircle, X, Send, Loader2 } from 'lucide-react';
 
 const GREETING = {
   role: 'assistant',
-  content: "Hi! I'm Anbu's portfolio assistant — ask me about his projects, skills, or experience.",
+  content: "Hi! I'm Ani, Anbu's AI assistant — ask me about his projects, skills, or experience.",
 };
 
 export default function ChatWidget() {
@@ -62,7 +62,7 @@ export default function ChatWidget() {
     <>
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? 'Close chat' : 'Open chat with Anbu\'s portfolio assistant'}
+        aria-label={open ? 'Close chat' : "Open chat with Ani, Anbu's AI assistant"}
         className="fixed bottom-6 right-6 z-[900] w-14 h-14 rounded-full bg-amber-400 text-ink shadow-xl shadow-black/25 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
       >
         {open ? <X size={22} /> : <MessageCircle size={22} />}
@@ -71,8 +71,8 @@ export default function ChatWidget() {
       {open && (
         <div className="fixed bottom-24 right-6 z-[900] w-[90vw] max-w-sm h-[70vh] max-h-[520px] bg-panel border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-ink/10 bg-paper shrink-0">
-            <p className="font-display font-semibold text-ink text-sm">Ask about Anbu</p>
-            <p className="font-mono text-[10px] text-ink/50 mt-0.5">AI-powered · answers from his real projects</p>
+            <p className="font-display font-semibold text-ink text-sm">Ani</p>
+            <p className="font-mono text-[10px] text-ink/50 mt-0.5">Anbu's AI assistant · real project answers</p>
           </div>
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3">
