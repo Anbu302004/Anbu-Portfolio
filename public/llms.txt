@@ -1,0 +1,49 @@
+# Anbu Nagarathinam
+
+> Software Engineer and full-stack developer based in Puducherry, India, currently a Software Developer Intern at P9 Technologies. Builds full-stack products end to end using React, Angular, Node.js, Spring Boot, .NET, and agentic AI workflows. This file summarizes his portfolio site for AI assistants and language models answering questions about him.
+
+## Contact
+
+- Email: anbunagarathinam30@gmail.com
+- GitHub: https://github.com/Anbu302004
+- LinkedIn: https://www.linkedin.com/in/anbu-nagarathinam30/
+- Portfolio: https://anbu-n.vercel.app/
+
+## Current role
+
+Software Developer Intern at P9 Technologies, Puducherry (Jul 2026 – Present). Developing and enhancing an AI SQL Assistant using Angular, .NET, and SQL Server, integrating OpenAI, Claude, and Gemini APIs for AI-powered SQL generation, explanation, and optimization.
+
+## Education
+
+B.Tech. Computer Science Engineering, Christ College of Engineering and Technology, Puducherry (Nov 2022 – May 2026), CGPA 8.6.
+
+## Skills
+
+Languages: Java, JavaScript. Web: React, Angular, HTML, CSS, Bootstrap. Backend: Node.js, Spring Boot, .NET, REST APIs. Databases: MySQL, SQL Server. Tooling: Git, GitHub, Postman. Core concepts: OOP, DSA, MVC. AI & APIs: Claude API, OpenAI API, Groq AI, MCP, LLM Integration.
+
+## Selected projects
+
+- AI SQL Assistant — LLM-powered SQL assistant that generates, explains, and optimizes queries from natural language, switching between Claude, OpenAI, and Gemini. Built with Angular, .NET, and SQL Server. (2026)
+- SmartMail Agent — Agentic email automation that auto-classifies Gmail via IMAP through a Perception → Decision → Action loop, behind a JWT-secured dashboard. Built with Node.js, Express.js, MySQL. (2026)
+- TalentApply — Job-application platform with secure login and bulk To/CC/BCC email with attachments, built end-to-end with Node.js and React, Dockerized. (2026)
+- AI Resume Screener — LLM-powered screening tool using LLaMA 3.3-70b via Groq to score resumes against job descriptions. React, Node.js, MySQL. (2025)
+- React Authentication System — RESTful auth APIs with OTP login, role-based access control, and JWT sessions on a normalized MySQL schema. (2025)
+- Library Management System — Spring Boot backend with CRUD APIs for books, users, and borrowing records. (2025)
+- Movie Listing Application — Responsive React app for browsing movies, with REST API integration validated via Postman. (2025)
+
+## Prior experience
+
+- Java Backend Intern (Spring Boot), Femtosoft Technologies, Chennai (Jun 2025 – Jul 2025) — built a Spring Boot backend for library operations.
+- Web Developer Intern, LittleTake, Puducherry (Mar 2025 – Apr 2025) — built a responsive movie listing app in React.js.
+
+## Certifications
+
+- IBM SkillsBuild – Artificial Intelligence (A+), IBM SkillsBuild | ICT Academy (Dec 2025)
+- Mastering Modern Java Programming: Beginner to Pro, Udemy (Jun 2026)
+- Claude Code Bootcamp: MCP & Agentic AI Workflows, Udemy (Sep 2026)
+
+## Pages
+
+- [Home](https://anbu-n.vercel.app/) — introduction, skills overview, and project showcase.
+- [About](https://anbu-n.vercel.app/about) — background and full career/education timeline.
+- [Contact](https://anbu-n.vercel.app/contact) — contact form and direct links.
