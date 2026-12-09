@@ -10,13 +10,13 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/anbu-nagarathinam30/',
   cv: '/Anbu-Nagarathinam-CV.pdf',
   current: 'Analyst Programmer at P9 Technologies',
-  status: 'Open to full-time roles',
+  status: 'Open to new opportunities',
 };
 
 export const theme = 'auto'; // 'auto' (orange → black & white → red, every 3s), 'orange', 'crimson' or 'mono'
 
 // how many projects the home page side-scroll shows (the rest live on /work)
-export const HOME_COUNT = 5;
+export const HOME_COUNT = 6;
 
 export const stats = [
   { value: '3', label: 'Internships' },
@@ -44,6 +44,17 @@ export const projects = [
     },
   },
   {
+    name: 'MCP Servers',
+    cat: 'AI',
+    kind: 'Agentic AI · Model Context Protocol',
+    year: '2026',
+    blurb:
+      'Model Context Protocol servers that let AI assistants like Claude and ChatGPT use real business tools — querying order errors, timesheets and store data. Built in TypeScript/Node and .NET, moved from local stdio to Streamable HTTP, and deployed on IIS behind a reverse proxy with OAuth sign-in. Now building Admin and Storefront MCP servers for the Kelsan portal.',
+    tags: ['MCP', 'TypeScript', 'Node.js', '.NET 10', 'IIS', 'OAuth 2.1'],
+    stat: { value: 'Live on IIS', label: 'from a local stdio demo to deployed HTTP servers' },
+    visual: { type: 'image', src: '/img/mcp-servers.webp', alt: 'Overview of my MCP servers, their tools and how they are deployed' },
+  },
+  {
     name: 'Kelsan Ordering Portal',
     cat: 'Full stack',
     kind: 'B2B e-commerce platform · P9 Technologies',
@@ -58,6 +69,17 @@ export const projects = [
       before: { src: '/img/kelsan-old.webp', alt: 'The old Kelsan site', label: 'Old site' },
       after: { src: '/img/kelsan.webp', alt: 'The rebuilt Kelsan ordering portal', label: 'My rebuild' },
     },
+  },
+  {
+    name: 'OrderGuard MCP',
+    cat: 'AI',
+    kind: 'MCP server + agent · P9 Technologies',
+    year: '2026',
+    blurb:
+      'An MCP server that lets Claude watch an enterprise ordering system. A background worker scans the application logs every 5 minutes for ERROR and FATAL exceptions, and Claude queries them through five MCP tools — open, critical, resolved, summary and details. A nightly email digest lists the day’s errors with a fix suggested by the Claude API. Runs in local, training and production environments.',
+    tags: ['.NET 10', 'MCP', 'Claude API', 'Background worker', 'SQL Server', 'IIS'],
+    stat: { value: '5 tools', label: 'Claude can call to inspect live exceptions' },
+    visual: { type: 'image', src: '/img/mcp.webp', alt: 'Claude using OrderGuard MCP tools to list critical order exceptions' },
   },
   {
     name: 'Coke Catalog',
@@ -200,9 +222,9 @@ export const certifications = [
 ];
 
 export const faqs = [
-  { q: 'What kind of roles are you looking for?', a: 'Full-time software engineering roles — full stack or backend — especially where I can build with LLMs and agentic AI.' },
+  { q: 'What kind of opportunities interest you?', a: 'Software engineering work — full stack or backend — where I can build with LLMs, agentic AI and MCP. I am an Analyst Programmer at P9 Technologies today and happy to talk about what comes next.' },
   { q: 'What do you work on right now?', a: 'At P9 Technologies I build Talk2DB, an AI assistant that lets people query SQL Server and MySQL in plain English, I am rebuilding the Kelsan B2B ordering portal, and I write Playwright regression suites for Coke Catalog.' },
-  { q: 'Which stack are you strongest in?', a: 'Node.js and React for full-stack work, Angular with .NET and SQL Server at work, and Spring Boot for Java backends — with Claude, OpenAI, Gemini and Groq APIs on top.' },
+  { q: 'Which stack are you strongest in?', a: 'Angular with .NET and SQL Server at work, Node.js and React for full-stack projects, and Spring Boot for Java backends — with Claude, OpenAI, Gemini and Groq APIs and MCP servers on top.' },
   { q: 'Do you use AI tools while coding?', a: 'Yes. I use Claude Code daily to speed up the repetitive parts, and I still review and test every change myself.' },
   { q: 'How can I see your code?', a: 'Most projects are open source on GitHub. Talk2DB is a commercial product, so you can try the live site instead.' },
   { q: 'What is the best way to reach you?', a: 'Email is fastest. LinkedIn works too.' },

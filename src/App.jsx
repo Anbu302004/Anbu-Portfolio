@@ -279,14 +279,18 @@ function WorkScroll({ onProject }) {
           <div className="hs-track">
             {items.map((p, i) => (
               <button className="hs-card" key={p.name} onClick={() => onProject(i)} data-cursor="Open">
-                <span className="hs-img"><img src={previewSrc(p.visual)} alt={`${p.name} screenshot`} loading="lazy" /></span>
+                <span className="hs-img"><span className="hs-frame"><img src={previewSrc(p.visual)} alt={`${p.name} screenshot`} loading="lazy" /></span></span>
                 <span className="hs-info">
                   <span className="hs-left">
-                    <span className="mono hs-n">{pad(i + 1)} · {p.cat}</span>
+                    <span className="mono hs-n">{pad(i + 1)} · {p.cat} · {p.year}</span>
                     <span className="hs-name">{p.name}{p.featured && <em className="wl-badge mono">Live product</em>}</span>
-                    <span className="mono hs-kind">{p.kind}</span>
+                    <span className="hs-kind">{p.kind}</span>
+                    <span className="tags hs-tags">{p.tags.slice(0, 4).map(t => <span key={t}>{t}</span>)}</span>
                   </span>
-                  <span className="hs-stat"><strong>{p.stat.value}</strong><span className="mono">{p.stat.label}</span></span>
+                  <span className="hs-right">
+                    <span className="hs-stat"><strong>{p.stat.value}</strong><span className="mono">{p.stat.label}</span></span>
+                    <span className="hs-go" aria-hidden="true"><Arrow /></span>
+                  </span>
                 </span>
               </button>
             ))}
@@ -771,7 +775,7 @@ function useMotion(root) {
           vp.addEventListener('scroll', onS, { passive: true });
           cleanups.push(() => vp.removeEventListener('scroll', onS));
         }
-        gsap.from('.hs-card', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: '.hs', start: 'top 80%' } });
+        gsap.from('.hs-card', { opacity: 0, duration: 1, ease: 'power2.out', stagger: .08, scrollTrigger: { trigger: '.hs', start: 'top 80%' } });
       }
       gsap.from('.wp-card', { y: 50, opacity: 0, duration: .9, ease: 'power3.out', stagger: .06, delay: .1 });
 
