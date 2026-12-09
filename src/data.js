@@ -8,12 +8,15 @@ export const profile = {
   email: 'anbunagarathinam30@gmail.com',
   github: 'https://github.com/Anbu302004',
   linkedin: 'https://www.linkedin.com/in/anbu-nagarathinam30/',
-  cv: 'Anbu-Nagarathinam-CV.pdf',
+  cv: '/Anbu-Nagarathinam-CV.pdf',
   current: 'Analyst Programmer at P9 Technologies',
   status: 'Open to full-time roles',
 };
 
 export const theme = 'auto'; // 'auto' (orange → black & white → red, every 3s), 'orange', 'crimson' or 'mono'
+
+// how many projects the home page side-scroll shows (the rest live on /work)
+export const HOME_COUNT = 5;
 
 export const stats = [
   { value: '3', label: 'Internships' },
@@ -25,6 +28,7 @@ export const stats = [
 export const projects = [
   {
     name: 'Talk2DB',
+    cat: 'AI',
     kind: 'Product · AI SQL Assistant',
     year: '2026',
     blurb:
@@ -35,12 +39,13 @@ export const projects = [
     featured: true,
     visual: {
       type: 'duo',
-      main: { src: 'img/talk2db.webp', alt: 'Talk2DB chat home — ask a database question', label: 'Chat' },
-      float: { src: 'img/talk2db-app.webp', alt: 'Talk2DB install page — iPhone, Android and desktop', label: 'Get the app' },
+      main: { src: '/img/talk2db.webp', alt: 'Talk2DB chat home — ask a database question', label: 'Chat' },
+      float: { src: '/img/talk2db-app.webp', alt: 'Talk2DB install page — iPhone, Android and desktop', label: 'Get the app' },
     },
   },
   {
     name: 'Kelsan Ordering Portal',
+    cat: 'Full stack',
     kind: 'B2B e-commerce platform · P9 Technologies',
     year: '2026',
     blurb:
@@ -50,12 +55,13 @@ export const projects = [
     link: { href: 'https://kelsan.biz/', label: 'Visit kelsan.biz' },
     visual: {
       type: 'compare',
-      before: { src: 'img/kelsan-old.webp', alt: 'The old Kelsan site', label: 'Old site' },
-      after: { src: 'img/kelsan.webp', alt: 'The rebuilt Kelsan ordering portal', label: 'My rebuild' },
+      before: { src: '/img/kelsan-old.webp', alt: 'The old Kelsan site', label: 'Old site' },
+      after: { src: '/img/kelsan.webp', alt: 'The rebuilt Kelsan ordering portal', label: 'My rebuild' },
     },
   },
   {
     name: 'Coke Catalog',
+    cat: 'QA',
     kind: 'QA automation · Enterprise ordering catalog',
     year: '2026',
     blurb:
@@ -65,7 +71,7 @@ export const projects = [
     link: { href: 'https://www.cokecatalog.com/', label: 'Visit cokecatalog.com' },
     visual: {
       type: 'shotterm',
-      src: 'img/coke.webp',
+      src: '/img/coke.webp',
       alt: 'Coke Catalog home page — the site under test',
       label: 'Site under test',
       lines: [
@@ -85,6 +91,7 @@ export const projects = [
   },
   {
     name: 'SmartMail Agent',
+    cat: 'AI',
     kind: 'Agentic AI · Email automation',
     year: '2026',
     blurb:
@@ -92,10 +99,11 @@ export const projects = [
     tags: ['Node.js', 'Express', 'MySQL', 'IMAP', 'JWT'],
     stat: { value: '3-step', label: 'Perception → Decision → Action loop' },
     link: { href: 'https://github.com/Anbu302004/SmartMailAgent', label: 'View on GitHub' },
-    visual: { type: 'image', src: 'img/smartmail.webp', alt: 'SmartMail Agent dashboard' },
+    visual: { type: 'image', src: '/img/smartmail.webp', alt: 'SmartMail Agent dashboard' },
   },
   {
     name: 'AI Resume Screener',
+    cat: 'AI',
     kind: 'LLM app · Hiring',
     year: '2025',
     blurb:
@@ -103,10 +111,11 @@ export const projects = [
     tags: ['React', 'Node.js', 'Groq API', 'LLaMA 3.3', 'MySQL'],
     stat: { value: '70B', label: 'parameter model behind every score' },
     link: { href: 'https://github.com/Anbu302004/AI-ResumeScreener', label: 'View on GitHub' },
-    visual: { type: 'image', src: 'img/resume.webp', alt: 'AI Resume Screener ranking candidates against a job description' },
+    visual: { type: 'image', src: '/img/resume.webp', alt: 'AI Resume Screener ranking candidates against a job description' },
   },
   {
     name: 'Library Management System',
+    cat: 'Backend',
     kind: 'Backend · Spring Boot',
     year: '2025',
     blurb:
@@ -114,10 +123,11 @@ export const projects = [
     tags: ['Java', 'Spring Boot', 'REST APIs', 'MVC'],
     stat: { value: '3', label: 'core domains: books, members, borrowings' },
     link: { href: 'https://github.com/Anbu302004/librarymanagementsystem-main', label: 'View on GitHub' },
-    visual: { type: 'image', src: 'img/library.webp', alt: 'Library Management System dashboard' },
+    visual: { type: 'image', src: '/img/library.webp', alt: 'Library Management System dashboard' },
   },
   {
     name: 'TalentApply',
+    cat: 'Full stack',
     kind: 'Full stack · Job applications',
     year: '2026',
     blurb:
@@ -125,10 +135,11 @@ export const projects = [
     tags: ['React', 'Node.js', 'REST APIs', 'Docker'],
     stat: { value: 'To · CC · BCC', label: 'bulk email with attachments' },
     link: { href: 'https://github.com/Anbu302004/TalentApply', label: 'View on GitHub' },
-    visual: { type: 'image', src: 'img/talent.webp', alt: 'TalentApply compose screen with To, CC, BCC and attachments' },
+    visual: { type: 'image', src: '/img/talent.webp', alt: 'TalentApply compose screen with To, CC, BCC and attachments' },
   },
   {
     name: 'React Auth System',
+    cat: 'Backend',
     kind: 'Backend · Authentication',
     year: '2025',
     blurb:
@@ -136,10 +147,11 @@ export const projects = [
     tags: ['Node.js', 'React', 'REST APIs', 'MySQL', 'JWT'],
     stat: { value: 'OTP + RBAC', label: 'login and role-based access' },
     link: { href: 'https://github.com/Anbu302004/React-Auth', label: 'View on GitHub' },
-    visual: { type: 'image', src: 'img/auth.webp', alt: 'React Auth OTP verification screen' },
+    visual: { type: 'image', src: '/img/auth.webp', alt: 'React Auth OTP verification screen' },
   },
   {
     name: 'Movie Listing App',
+    cat: 'Frontend',
     kind: 'Frontend · React',
     year: '2025',
     blurb:
@@ -147,7 +159,7 @@ export const projects = [
     tags: ['React', 'REST APIs', 'HTML', 'CSS'],
     stat: { value: 'Live', label: 'deployed on Vercel' },
     link: { href: 'https://movieslist-anbu.vercel.app', label: 'Open live site' },
-    visual: { type: 'image', src: 'img/movies.webp', alt: 'Movie listing app home screen' },
+    visual: { type: 'image', src: '/img/movies.webp', alt: 'Movie listing app home screen' },
   },
 ];
 

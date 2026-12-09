@@ -3,11 +3,12 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import {
-  profile, theme as defaultTheme, stats, projects, skills, process, experience, education, certifications, faqs,
+  profile, theme as defaultTheme, HOME_COUNT, stats, projects, skills, process, experience, education, certifications, faqs,
 } from './data';
 import './App.css';
 
 gsap.registerPlugin(ScrollTrigger);
+gsap.config({ nullTargetWarn: false });
 
 const Arrow = ({ dir = 'right' }) => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
@@ -43,13 +44,13 @@ function Cursor() {
 }
 
 /* ---------- Header ---------- */
-function Header() {
+function Header({ base = '' }) {
   const [open, setOpen] = useState(false);
-  const links = [['Work', '#work'], ['Skills', '#skills'], ['About', '#about'], ['Résumé', '#resume']];
+  const links = [['Work', base ? '/work' : '#work'], ['Skills', `${base}#skills`], ['About', `${base}#about`], ['Résumé', `${base}#resume`]];
   return (
     <header className="hd">
-      <a href="#top" className="hd-logo" aria-label="Back to top">
-        <img src="img/avatar.webp" alt="" width="40" height="40" />
+      <a href={base ? '/' : '#top'} className="hd-logo" aria-label={base ? 'Home' : 'Back to top'}>
+        <img src="/img/avatar.webp" alt="" width="40" height="40" />
         <span>{profile.first}</span>
       </a>
       <nav className={`dock ${open ? 'is-open' : ''}`} aria-label="Main">
@@ -73,7 +74,7 @@ function Hero() {
           {profile.first.toUpperCase().split('').map((c, i) => <span key={i} className="hn-char">{c}</span>)}
         </h1>
         <span className="mono tag-close" aria-hidden="true">&lt;/h1&gt;</span>
-        <img className="hero-portrait" src="img/anbu-cutout.webp" alt="Illustrated portrait of Anbu Nagarathinam" />
+        <img className="hero-portrait" src="/img/anbu-cutout.webp" alt="Illustrated portrait of Anbu Nagarathinam" />
         <div className="hero-foot">
           <p className="mono eyebrow light"><span className="rule" /><span className="typed">Software engineer &amp; AI developer</span></p>
           <div className="hero-btns">
@@ -123,16 +124,16 @@ function Marquee() {
 
 /* ---------- Meet (collage headline) + intro ---------- */
 const collage = [
-  { src: 'img/kelsan.webp', cls: 'c1', speed: -.35 },
-  { src: 'img/smartmail.webp', cls: 'c2', speed: -.18 },
-  { src: 'img/talk2db.webp', cls: 'c3', speed: -.55 },
-  { src: 'img/coke.webp', cls: 'c4', speed: -.25 },
-  { src: 'img/library.webp', cls: 'c5', speed: -.45 },
-  { src: 'img/kelsan-old.webp', cls: 'c6', speed: -.3 },
-  { src: 'img/resume.webp', cls: 'c7', speed: -.6 },
-  { src: 'img/movies.webp', cls: 'c8', speed: -.4 },
-  { src: 'img/auth.webp', cls: 'c9', speed: -.22 },
-  { src: 'img/talent.webp', cls: 'c10', speed: -.5 },
+  { src: '/img/kelsan.webp', cls: 'c1', speed: -.35 },
+  { src: '/img/smartmail.webp', cls: 'c2', speed: -.18 },
+  { src: '/img/talk2db.webp', cls: 'c3', speed: -.55 },
+  { src: '/img/coke.webp', cls: 'c4', speed: -.25 },
+  { src: '/img/library.webp', cls: 'c5', speed: -.45 },
+  { src: '/img/kelsan-old.webp', cls: 'c6', speed: -.3 },
+  { src: '/img/resume.webp', cls: 'c7', speed: -.6 },
+  { src: '/img/movies.webp', cls: 'c8', speed: -.4 },
+  { src: '/img/auth.webp', cls: 'c9', speed: -.22 },
+  { src: '/img/talent.webp', cls: 'c10', speed: -.5 },
 ];
 
 function Meet() {
@@ -259,53 +260,84 @@ const lightboxImages = v => {
 
 const previewSrc = v => (v.type === 'duo' ? v.main.src : v.type === 'compare' ? v.after.src : v.src);
 
-/* Work: big rows; hovering a row floats its screenshot beside the mouse; click opens the details */
-function Work({ onProject }) {
-  const list = useRef(null);
-  const prev = useRef(null);
-  const [active, setActive] = useState(-1);
+const pad = n => String(n).padStart(2, '0');
 
-  useEffect(() => {
-    const fine = window.matchMedia('(pointer: fine)').matches;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!fine || !list.current || !prev.current) return;
-    const el = prev.current;
-    const xTo = gsap.quickTo(el, 'x', { duration: reduce ? 0 : .6, ease: 'power3' });
-    const yTo = gsap.quickTo(el, 'y', { duration: reduce ? 0 : .6, ease: 'power3' });
-    const rTo = gsap.quickTo(el, 'rotate', { duration: .8, ease: 'power3' });
-    let lastX = 0;
-    const move = e => {
-      xTo(e.clientX + 28); yTo(e.clientY - el.offsetHeight / 2);
-      if (!reduce) rTo(Math.max(-8, Math.min(8, (e.clientX - lastX) * .35)));
-      lastX = e.clientX;
-    };
-    const L = list.current;
-    L.addEventListener('mousemove', move);
-    return () => L.removeEventListener('mousemove', move);
-  }, []);
-
+/* Home: pinned side-scroll gallery of the top projects + "View all" card */
+function WorkScroll({ onProject }) {
+  const items = projects.slice(0, HOME_COUNT);
   return (
-    <section className="work wrap" id="work">
-      <div className="sec-head">
-        <Title sup={`(${projects.length})`}>Selected work</Title>
-        <p className="sec-side">Live products, real client work at P9, and the side projects that taught me the most. Hover a project to peek, click to open. <a className="link-u" href={profile.github} target="_blank" rel="noreferrer">All code on GitHub</a></p>
+    <section className="hs" id="work">
+      <div className="hs-pin">
+        <div className="wrap hs-head">
+          <Title sup={`(${projects.length})`}>Selected work</Title>
+          <div className="hs-meta">
+            <span className="mono hs-count"><b className="hs-cur">01</b> / {pad(items.length + 1)}</span>
+            <a className="btn btn-dark sm magnetic" href="/work">View all projects <span className="dot-ico"><Arrow /></span></a>
+          </div>
+        </div>
+        <div className="hs-viewport">
+          <div className="hs-track">
+            {items.map((p, i) => (
+              <button className="hs-card" key={p.name} onClick={() => onProject(i)} data-cursor="Open">
+                <span className="hs-img"><img src={previewSrc(p.visual)} alt={`${p.name} screenshot`} loading="lazy" /></span>
+                <span className="hs-info">
+                  <span className="hs-left">
+                    <span className="mono hs-n">{pad(i + 1)} · {p.cat}</span>
+                    <span className="hs-name">{p.name}{p.featured && <em className="wl-badge mono">Live product</em>}</span>
+                    <span className="mono hs-kind">{p.kind}</span>
+                  </span>
+                  <span className="hs-stat"><strong>{p.stat.value}</strong><span className="mono">{p.stat.label}</span></span>
+                </span>
+              </button>
+            ))}
+            <a className="hs-card hs-more" href="/work" data-cursor="All">
+              <span className="hs-more-thumbs" aria-hidden="true">
+                {projects.slice(HOME_COUNT).map(p => <img key={p.name} src={previewSrc(p.visual)} alt="" loading="lazy" />)}
+              </span>
+              <span className="hs-more-text">
+                <span className="mono">+{projects.length - HOME_COUNT} more projects</span>
+                <span className="hs-more-h">View all {projects.length} projects</span>
+                <span className="hs-more-go"><Arrow /></span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <div className="wrap hs-bar" aria-hidden="true"><span className="hs-fill" /></div>
       </div>
-      <ol className={`wl ${active > -1 ? 'has-active' : ''}`} ref={list} onMouseLeave={() => setActive(-1)}>
-        {projects.map((p, i) => (
-          <li key={p.name} className={`wl-row ${active === i ? 'on' : ''}`}>
-            <button className="wl-btn" onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => onProject(i)} data-cursor="Open">
-              <img className="wl-thumb" src={previewSrc(p.visual)} alt="" loading="lazy" />
-              <span className="wl-n mono">{String(i + 1).padStart(2, '0')}</span>
-              <span className="wl-name">{p.name}{p.featured && <em className="wl-badge mono">Live product</em>}</span>
-              <span className="wl-kind mono">{p.kind}</span>
-              <span className="wl-year mono">{p.year}</span>
-              <span className="wl-arrow" aria-hidden="true"><Arrow /></span>
-            </button>
-          </li>
+    </section>
+  );
+}
+
+/* /work page: every project, with category filters */
+function WorkPage({ onProject }) {
+  const cats = ['All', ...new Set(projects.map(p => p.cat))];
+  const [cat, setCat] = useState('All');
+  const shown = projects.map((p, i) => ({ p, i })).filter(({ p }) => cat === 'All' || p.cat === cat);
+  return (
+    <section className="wp wrap" id="top">
+      <a href="/" className="wp-back mono">← Back to home</a>
+      <div className="sec-head wp-head">
+        <h1 className="sec-title wp-title">All work <sup>({projects.length})</sup></h1>
+        <p className="sec-side">Live products, client work at P9 Technologies and personal projects. Click any project for details, screenshots and links.</p>
+      </div>
+      <div className="wp-filters" role="group" aria-label="Filter projects">
+        {cats.map(c => {
+          const n = c === 'All' ? projects.length : projects.filter(p => p.cat === c).length;
+          return <button key={c} className={c === cat ? 'on' : ''} onClick={() => setCat(c)} aria-pressed={c === cat}>{c} <sup>{n}</sup></button>;
+        })}
+      </div>
+      <div className="wp-grid">
+        {shown.map(({ p, i }) => (
+          <button className="wp-card" key={p.name} onClick={() => onProject(i)} data-cursor="Open">
+            <span className="wp-img"><img src={previewSrc(p.visual)} alt={`${p.name} screenshot`} loading="lazy" /></span>
+            <span className="wp-info">
+              <span className="mono wp-n">{pad(i + 1)} · {p.cat} · {p.year}</span>
+              <span className="wp-name">{p.name}{p.featured && <em className="wl-badge mono">Live product</em>}</span>
+              <span className="wp-kind">{p.kind}</span>
+              <span className="tags">{p.tags.slice(0, 4).map(t => <span key={t}>{t}</span>)}</span>
+            </span>
+          </button>
         ))}
-      </ol>
-      <div className={`wl-prev ${active > -1 ? 'show' : ''}`} ref={prev} aria-hidden="true">
-        {projects.map((p, i) => <img key={p.name} src={previewSrc(p.visual)} alt="" className={active === i ? 'on' : ''} />)}
       </div>
     </section>
   );
@@ -449,7 +481,7 @@ function About() {
         </div>
       </div>
       <figure className="about-img">
-        <img src="img/anbu-full.webp" alt="Illustrated portrait of Anbu standing in front of a stone wall" loading="lazy" />
+        <img src="/img/anbu-full.webp" alt="Illustrated portrait of Anbu standing in front of a stone wall" loading="lazy" />
       </figure>
     </section>
   );
@@ -549,8 +581,8 @@ function Closing() {
       <div className="cl-right" aria-hidden="true">
         <div className="grain" />
         <span className="cl-bubble">Hey! Let's talk <i>👋</i></span>
-        <img className="cl-pic cl-pic-a" src="img/anbu-cutout.webp" alt="" loading="lazy" />
-        <img className="cl-pic cl-pic-b" src="img/anbu-peace.webp" alt="" loading="lazy" />
+        <img className="cl-pic cl-pic-a" src="/img/anbu-cutout.webp" alt="" loading="lazy" />
+        <img className="cl-pic cl-pic-b" src="/img/anbu-peace.webp" alt="" loading="lazy" />
       </div>
     </section>
   );
@@ -568,7 +600,7 @@ function ThemeSwitch({ value, onChange }) {
   );
 }
 
-function Footer({ theme, setTheme }) {
+function Footer({ theme, setTheme, base = '' }) {
   return (
     <footer className="ft">
       <div className="wrap ft-in">
@@ -578,7 +610,7 @@ function Footer({ theme, setTheme }) {
           <a className="link-u" href={`mailto:${profile.email}`}>{profile.email}</a>
         </div>
         <div className="ft-cols">
-          <div><p className="mono eyebrow">Site</p><a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#resume">Résumé</a></div>
+          <div><p className="mono eyebrow">Site</p><a href={base ? '/' : '#top'}>Home</a><a href="/work">All work</a><a href={`${base}#skills`}>Skills</a><a href={`${base}#about`}>About</a><a href={`${base}#resume`}>Résumé</a></div>
           <div><p className="mono eyebrow">Elsewhere</p><a href={profile.github} target="_blank" rel="noreferrer">GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></div>
         </div>
       </div>
@@ -613,14 +645,29 @@ function useMotion(root) {
 
     // like the reference: the floating menu appears only once you scroll
     const hd = document.querySelector('.hd');
-    const setTop = y => hd.classList.toggle('is-top', y < 160);
+    const onHome = !!document.querySelector('.hero');
+    const setTop = y => hd.classList.toggle('is-top', onHome && y < 160);
     setTop(window.scrollY);
     lenis.on('scroll', ({ scroll }) => setTop(scroll));
 
+    // jump to a section when arriving with a #hash (e.g. from /work → /#skills)
+    const landOn = target => {
+      const pad = parseFloat(getComputedStyle(target).paddingTop) || 0;
+      const headerSpace = window.innerWidth <= 760 ? 84 : 104;
+      return target.id === 'top' ? 0 : Math.min(0, pad - headerSpace);
+    };
+    const goHash = () => {
+      const t = location.hash && document.querySelector(location.hash);
+      if (t) { lenis.scrollTo(t, { immediate: true, offset: landOn(t), force: true }); ScrollTrigger.refresh(); }
+    };
+    const home = !!document.querySelector('.hero');
+    if (!home) { lenis.start(); }
+
     const ctx = gsap.context(() => {
-      /* 1. loader → hero entrance */
+      /* 1. loader → hero entrance (home page only) */
+      if (home) {
       const counter = { v: 0 };
-      const tl = gsap.timeline({ onComplete: () => lenis.start() });
+      const tl = gsap.timeline({ onComplete: () => { lenis.start(); goHash(); } });
       tl.from('.loader-name', { yPercent: 100, duration: .7, ease: 'expo.out' })
         .to(counter, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => { const n = document.querySelector('.lc-num'); if (n) n.textContent = Math.round(counter.v); } }, '<')
         .to('.loader', { yPercent: -100, duration: .9, ease: 'expo.inOut' }, '+=.1')
@@ -640,10 +687,12 @@ function useMotion(root) {
         tl.to(st, { n: full.length, duration: 1.2, ease: 'none', onUpdate: () => { typed.textContent = full.slice(0, Math.round(st.n)); } }, '<');
       }
 
+      }
+
       /* 2. hero scroll parallax + mouse parallax */
       gsap.to('.hero-name', { yPercent: 22, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to('.hero-portrait', { yPercent: 8, scale: 1.04, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-      if (fine) {
+      if (fine && document.querySelector('.hero-stage')) {
         const stage = document.querySelector('.hero-stage');
         const px = gsap.quickTo('.hero-portrait', 'x', { duration: 1, ease: 'power3' });
         const nx = gsap.quickTo('.hero-name', 'x', { duration: 1.2, ease: 'power3' });
@@ -700,8 +749,31 @@ function useMotion(root) {
         gsap.to(o, { v: num, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => { el.textContent = Math.round(o.v) + suffix; } });
       });
 
-      /* 8. work rows slide in one by one, their lines draw across */
-      gsap.from('.wl-row', { y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: '.wl', start: 'top 85%' } });
+      /* 8. Selected work: pin the section and slide the cards sideways (desktop);
+            phones swipe the row natively */
+      const track = document.querySelector('.hs-track');
+      if (track) {
+        const cards = track.children.length;
+        const cur = document.querySelector('.hs-cur');
+        const setCount = prog => { if (cur) cur.textContent = String(Math.min(cards, Math.floor(prog * cards) + 1)).padStart(2, '0'); };
+        if (window.matchMedia('(min-width: 761px)').matches) {
+          const dist = () => Math.max(0, track.scrollWidth - document.querySelector('.hs-viewport').clientWidth);
+          gsap.to(track, {
+            x: () => -dist(), ease: 'none',
+            scrollTrigger: {
+              trigger: '.hs', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .8, invalidateOnRefresh: true, anticipatePin: 1,
+              onUpdate: self => { gsap.set('.hs-fill', { scaleX: self.progress }); setCount(self.progress); },
+            },
+          });
+        } else {
+          const vp = document.querySelector('.hs-viewport');
+          const onS = () => { const prog = vp.scrollLeft / Math.max(1, vp.scrollWidth - vp.clientWidth); gsap.set('.hs-fill', { scaleX: prog }); setCount(prog); };
+          vp.addEventListener('scroll', onS, { passive: true });
+          cleanups.push(() => vp.removeEventListener('scroll', onS));
+        }
+        gsap.from('.hs-card', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: '.hs', start: 'top 80%' } });
+      }
+      gsap.from('.wp-card', { y: 50, opacity: 0, duration: .9, ease: 'power3.out', stagger: .06, delay: .1 });
 
       /* 9. process: line draws, cards flip in */
       gsap.from('.proc-line', { scaleX: 0, ease: 'none', scrollTrigger: { trigger: '.proc-list', start: 'top 80%', end: 'bottom 60%', scrub: true } });
@@ -792,13 +864,13 @@ function useMotion(root) {
       /* 16. nav links: colour wipe, jump, wipe away */
       document.querySelectorAll('.dock a[href^="#"], .panel-nav a, .ft-cols a[href^="#"], .ft-bottom a[href^="#"], .hd-logo').forEach(a => {
         const go = e => {
-          const target = document.querySelector(a.getAttribute('href'));
+          const href = a.getAttribute('href') || '';
+          if (!href.startsWith('#')) return; // links to another page navigate normally
+          const target = document.querySelector(href);
           if (!target) return;
           e.preventDefault(); // React's onClick still runs, so the phone menu closes
           // land so the section's heading sits just under the floating header
-          const pad = parseFloat(getComputedStyle(target).paddingTop) || 0;
-          const headerSpace = window.innerWidth <= 760 ? 84 : 104;
-          const offset = target.id === 'top' ? 0 : Math.min(0, pad - headerSpace);
+          const offset = landOn(target);
           gsap.timeline()
             .set('.wipe', { display: 'block', yPercent: 100 })
             .to('.wipe', { yPercent: 0, duration: .5, ease: 'expo.in' })
@@ -850,8 +922,11 @@ function useTheme() {
   return [mode, setMode];
 }
 
+const IS_WORK = typeof location !== 'undefined' && location.pathname.replace(/\/+$/, '') === '/work';
+
 export default function App() {
   const root = useRef(null);
+  useEffect(() => { if (IS_WORK) document.title = 'All work — Anbu Nagarathinam'; }, []);
   const [theme, setTheme] = useTheme();
   const [lb, setLb] = useState(null);
   const closeLb = useCallback(() => setLb(null), []);
@@ -864,23 +939,32 @@ export default function App() {
       <a href="#main" className="skip">Skip to content</a>
       <div className="progress" aria-hidden="true" />
       <div className="wipe" aria-hidden="true"><span>{profile.first.toUpperCase()}</span></div>
-      <Loader />
+      {!IS_WORK && <Loader />}
       <Cursor />
-      <Header />
+      <Header base={IS_WORK ? '/' : ''} />
       <main id="main">
-        <Hero />
-        <Marquee />
-        <Meet />
-        <Intro />
-        <Work onProject={setProj} />
-        <Skills />
-        <Process />
-        <About />
-        <Resume />
-        <Faq />
-        <Closing />
+        {IS_WORK ? (
+          <>
+            <WorkPage onProject={setProj} />
+            <Closing />
+          </>
+        ) : (
+          <>
+            <Hero />
+            <Marquee />
+            <Meet />
+            <Intro />
+            <WorkScroll onProject={setProj} />
+            <Skills />
+            <Process />
+            <About />
+            <Resume />
+            <Faq />
+            <Closing />
+          </>
+        )}
       </main>
-      <Footer theme={theme} setTheme={setTheme} />
+      <Footer theme={theme} setTheme={setTheme} base={IS_WORK ? '/' : ''} />
       <ProjectPanel index={proj} onClose={closeProj} onOpen={setLb} onStep={stepProj} />
       <Lightbox data={lb} onClose={closeLb} />
     </div>
