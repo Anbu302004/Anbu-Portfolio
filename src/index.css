@@ -1,117 +1,83 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-@theme {
-  /* ---- Brand accents, new for the warm editorial redesign ---- */
-  --color-gold: #A9743D;
-  --color-gold-deep: #7C5327;
-  --color-forest: #2F6B5E;
-  --color-cream-soft: #EFE4CE;
-  --color-amber-spot: #F2A93B;
+/* Colour tokens are registered so the 4-second theme cycle can fade smoothly */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #e98a33; }
+@property --accent-d { syntax: '<color>'; inherits: true; initial-value: #c4641a; }
+@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: #f6c08b; }
+@property --h1 { syntax: '<color>'; inherits: true; initial-value: #f3a052; }
+@property --h2 { syntax: '<color>'; inherits: true; initial-value: #e98a33; }
+@property --h3 { syntax: '<color>'; inherits: true; initial-value: #d97422; }
+@property --hero-shade { syntax: '<color>'; inherits: true; initial-value: rgba(110, 50, 8, .55); }
+@property --glow { syntax: '<color>'; inherits: true; initial-value: rgba(255, 214, 160, .55); }
+@property --pop { syntax: '<color>'; inherits: true; initial-value: #111110; }
 
-  /* ---- Roles carried over from the old dark theme, values flipped for light.
-     Names are historical (kept so no class names had to change): "ink" now
-     holds the light page-background/button-text value, "paper" holds the
-     dark heading/body-text value. ---- */
-  --color-ink: #F7F1E6;
-  --color-paper: #2A2118;
-  --color-panel: #FFFDF7;
-  --color-backdrop: #17100A;
-  --color-navbar: #FBF6EC;
-  --color-muted: #C9B48C;
-
-  /* ---- Override built-in Tailwind shades so every existing amber/teal/
-     emerald/red/white utility across the components repaints for the new
-     palette automatically, with no class renaming needed. ---- */
-  --color-white: #2A2118;
-  --color-amber-400: #A9743D;
-  --color-amber-300: #7C5327;
-  --color-teal-400: #2F6B5E;
-  --color-emerald-300: #15803D;
-  --color-red-400: #B91C1C;
-
-  /* ---- Typography ---- */
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
-  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-}
-
-/* Decorative grid-line color used by the hero backgrounds in Home.jsx and
-   About.jsx. Themed separately from the color tokens above since it's a
-   translucent overlay, not a plain fill. */
 :root {
-  --grid-line: rgba(42, 33, 24, 0.055);
+  --bg: #f4f2ee;
+  --paper: #fffdf9;
+  --sand: #ebe7e0;
+  --ink: #111110;
+  --ink-2: #4a4843;
+  --ink-3: #8a867e;
+  --line: #dcd7ce;
+  --dark: #0e0e0e;
+  --r-xl: 32px;
+  --r-lg: 22px;
+  --display: 'Anton', 'Arial Narrow', sans-serif;
+  --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* orange (default) */
+  --accent: #e98a33;
+  --accent-d: #c4641a;
+  --accent-soft: #f6c08b;
+  --h1: #f3a052; --h2: #e98a33; --h3: #d97422;
+  --hero-shade: rgba(110, 50, 8, .55);
+  --glow: rgba(255, 214, 160, .55);
+  --pop: #111110; /* contrast word on the closing band */
+  --hero-bg: radial-gradient(120% 90% at 85% 0%, var(--h1) 0%, var(--h2) 45%, var(--h3) 100%);
+
+  transition: --accent 1.2s ease, --accent-d 1.2s ease, --accent-soft 1.2s ease, --h1 1.2s ease, --h2 1.2s ease, --h3 1.2s ease, --hero-shade 1.2s ease, --glow 1.2s ease, --pop 1.2s ease;
 }
 
+/* red */
+:root[data-theme='crimson'] {
+  --accent: #e5173f;
+  --accent-d: #c0102f;
+  --accent-soft: #ff7a93;
+  --h1: #d1173f; --h2: #8e0f2c; --h3: #4a0a1b;
+  --hero-shade: rgba(30, 2, 8, .6);
+  --glow: rgba(255, 60, 100, .45);
+  --pop: #ff8fa4;
+}
+
+/* black & white */
+:root[data-theme='mono'] {
+  --accent: #2a2a28;
+  --accent-d: #6b6862;
+  --accent-soft: #bdbab3;
+  --h1: #3b3b39; --h2: #1d1d1c; --h3: #0b0b0b;
+  --hero-shade: rgba(0, 0, 0, .55);
+  --glow: rgba(255, 255, 255, .22);
+  --pop: #9a968e;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
-  font-family: var(--font-body);
+  margin: 0;
+  transition: background-color .7s ease, color .7s ease;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
-
-/* ---------------------------------------------------------------------
-   Dark mode.
-
-   This is a companion palette to the warm editorial theme above, not a
-   revival of the project's old navy/amber dark theme — the gold/forest
-   brand colors carry over, brightened for contrast on a dark background.
-
-   Because Tailwind v4 compiles utilities like `.bg-ink` and `.text-amber-400`
-   to reference `var(--color-ink)` / `var(--color-amber-400)` at runtime
-   (rather than baking in the light-mode hex values), every one of these
-   plain, unlayered rules overrides Tailwind's `@layer theme` declarations
-   through the normal CSS cascade (unlayered rules always win over layered
-   ones), which repaints the entire site with no component-file changes.
-
-   Two triggers are supported:
-   - `@media (prefers-color-scheme: dark)` — respects the OS/browser setting
-     for anyone who hasn't explicitly picked a theme with the Nav toggle.
-   - `:root[data-theme="dark"]` — the explicit toggle in Nav.jsx, which wins
-     regardless of system preference (and `[data-theme="light"]` opts back
-     out of the media-query block for someone whose OS is dark but who
-     chose light explicitly).
-   ------------------------------------------------------------------- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-ink: #17110A;
-    --color-paper: #F3E9D8;
-    --color-panel: #241B12;
-    --color-backdrop: #0A0704;
-    --color-navbar: #1B140D;
-    --color-muted: #4A3D2C;
-
-    --color-gold: #C99356;
-    --color-gold-deep: #E0AF74;
-    --color-forest: #4F9B85;
-    --color-cream-soft: #241B12;
-
-    --color-white: #F3E9D8;
-    --color-amber-400: #C99356;
-    --color-amber-300: #E0AF74;
-    --color-teal-400: #4F9B85;
-    --color-emerald-300: #6EE7B7;
-    --color-red-400: #F87171;
-
-    --grid-line: rgba(243, 233, 216, 0.06);
-  }
-}
-
-:root[data-theme="dark"] {
-  --color-ink: #17110A;
-  --color-paper: #F3E9D8;
-  --color-panel: #241B12;
-  --color-backdrop: #0A0704;
-  --color-navbar: #1B140D;
-  --color-muted: #4A3D2C;
-
-  --color-gold: #C99356;
-  --color-gold-deep: #E0AF74;
-  --color-forest: #4F9B85;
-  --color-cream-soft: #241B12;
-
-  --color-white: #F3E9D8;
-  --color-amber-400: #C99356;
-  --color-amber-300: #E0AF74;
-  --color-teal-400: #4F9B85;
-  --color-emerald-300: #6EE7B7;
-  --color-red-400: #F87171;
-
-  --grid-line: rgba(243, 233, 216, 0.06);
-}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p { margin: 0; }
+::selection { background: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
