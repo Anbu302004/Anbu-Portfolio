@@ -487,7 +487,8 @@ function Closing() {
       <div className="cl-right" aria-hidden="true">
         <div className="grain" />
         <span className="cl-bubble">Hey! Let's talk <i>👋</i></span>
-        <img src="img/anbu-cutout.webp" alt="" loading="lazy" />
+        <img className="cl-pic cl-pic-a" src="img/anbu-cutout.webp" alt="" loading="lazy" />
+        <img className="cl-pic cl-pic-b" src="img/anbu-peace.webp" alt="" loading="lazy" />
       </div>
     </section>
   );
@@ -540,7 +541,7 @@ function useMotion(root) {
     let lenis;
     if (reduce) { document.querySelector('.loader')?.remove(); return; }
 
-    lenis = new Lenis({ duration: 1.1, anchors: { offset: -80 } });
+    lenis = new Lenis({ duration: 1.1 });
     lenis.on('scroll', ScrollTrigger.update);
     const raf = t => lenis.raf(t * 1000);
     gsap.ticker.add(raf);
@@ -665,7 +666,7 @@ function useMotion(root) {
 
       /* 11. closing + footer */
       gsap.from('.cl-left, .cl-right', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: '.closing', start: 'top 85%' } });
-      gsap.from('.cl-right img', { yPercent: 25, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.closing', start: 'top 75%' } });
+      gsap.from('.cl-pic', { yPercent: 25, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.closing', start: 'top 75%' } });
       gsap.fromTo('.ft-char', { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: '.ft-name', start: 'top bottom' } });
 
       /* 12. custom cursor + magnetic buttons + tilt cards (mouse only) */
@@ -760,11 +761,15 @@ function useMotion(root) {
         const go = e => {
           const target = document.querySelector(a.getAttribute('href'));
           if (!target) return;
-          e.preventDefault(); e.stopImmediatePropagation();
+          e.preventDefault(); // React's onClick still runs, so the phone menu closes
+          // land so the section's heading sits just under the floating header
+          const pad = parseFloat(getComputedStyle(target).paddingTop) || 0;
+          const headerSpace = window.innerWidth <= 760 ? 84 : 104;
+          const offset = target.id === 'top' ? 0 : Math.min(0, pad - headerSpace);
           gsap.timeline()
             .set('.wipe', { display: 'block', yPercent: 100 })
             .to('.wipe', { yPercent: 0, duration: .5, ease: 'expo.in' })
-            .add(() => lenis.scrollTo(target, { immediate: true, offset: target.id === 'top' ? 0 : -80, force: true }))
+            .add(() => { lenis.scrollTo(target, { immediate: true, offset, force: true }); ScrollTrigger.update(); })
             .to('.wipe', { yPercent: -100, duration: .6, ease: 'expo.out', delay: .05 })
             .set('.wipe', { display: 'none' });
         };
