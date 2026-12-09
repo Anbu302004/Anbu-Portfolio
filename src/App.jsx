@@ -142,7 +142,7 @@ function Meet() {
   return (
     <section className="meet">
       <div className="meet-stage">
-        {collage.map(c => <figure key={c.cls} className={`cl ${c.cls}`} data-speed={c.speed} aria-hidden="true"><img src={c.src} alt="" loading="lazy" /></figure>)}
+        {collage.map((c, i) => <figure key={c.cls} className={`cl ${c.cls}`} data-speed={c.speed} style={{ '--d': i }} aria-hidden="true"><img src={c.src} alt="" loading="lazy" /></figure>)}
         <h2 className="meet-h fill wrap">
           <Words parts={[{ t: 'Most people meet a business through its software.' }, { t: 'I build the part they meet — and the part they never see.', dim: true }]} />
         </h2>
@@ -257,41 +257,103 @@ const lightboxImages = v => {
   return [{ src: v.src, alt: v.alt }];
 };
 
-function Work({ onOpen }) {
+const previewSrc = v => (v.type === 'duo' ? v.main.src : v.type === 'compare' ? v.after.src : v.src);
+
+/* Work: big rows; hovering a row floats its screenshot beside the mouse; click opens the details */
+function Work({ onProject }) {
+  const list = useRef(null);
+  const prev = useRef(null);
+  const [active, setActive] = useState(-1);
+
+  useEffect(() => {
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fine || !list.current || !prev.current) return;
+    const el = prev.current;
+    const xTo = gsap.quickTo(el, 'x', { duration: reduce ? 0 : .6, ease: 'power3' });
+    const yTo = gsap.quickTo(el, 'y', { duration: reduce ? 0 : .6, ease: 'power3' });
+    const rTo = gsap.quickTo(el, 'rotate', { duration: .8, ease: 'power3' });
+    let lastX = 0;
+    const move = e => {
+      xTo(e.clientX + 28); yTo(e.clientY - el.offsetHeight / 2);
+      if (!reduce) rTo(Math.max(-8, Math.min(8, (e.clientX - lastX) * .35)));
+      lastX = e.clientX;
+    };
+    const L = list.current;
+    L.addEventListener('mousemove', move);
+    return () => L.removeEventListener('mousemove', move);
+  }, []);
+
   return (
     <section className="work wrap" id="work">
       <div className="sec-head">
         <Title sup={`(${projects.length})`}>Selected work</Title>
-        <p className="sec-side">Live products, real client work at P9, and the side projects that taught me the most. <a className="link-u" href={profile.github} target="_blank" rel="noreferrer">All code on GitHub</a></p>
+        <p className="sec-side">Live products, real client work at P9, and the side projects that taught me the most. Hover a project to peek, click to open. <a className="link-u" href={profile.github} target="_blank" rel="noreferrer">All code on GitHub</a></p>
       </div>
-      <div className="stack">
-        {projects.map((p, i) => {
-          const open = () => onOpen({ title: p.name, images: lightboxImages(p.visual) });
-          return (
-            <article className="wkc" key={p.name} style={{ '--i': i }}>
-              <div className="wkc-text">
-                <div className="wkc-top mono"><span><span className="roll"><span className="roll-in">{String(i + 1).padStart(2, '0')}</span></span> / {String(projects.length).padStart(2, '0')}</span><span>{p.featured ? 'Featured product' : p.year}</span></div>
-                <h3>{p.name}</h3>
-                <p className="mono wkc-kind">{p.kind}</p>
-                <p className="wkc-blurb">{p.blurb}</p>
-                <div className="tags">{p.tags.map(t => <span key={t}>{t}</span>)}</div>
-                <div className="wkc-foot">
-                  <div className="wkc-stat"><strong>{p.stat.value}</strong><span className="mono">{p.stat.label}</span></div>
-                  <div className="wkc-actions">
-                    {p.link
-                      ? <a className="btn btn-dark sm magnetic" href={p.link.href} target="_blank" rel="noreferrer">{p.link.label} <span className="dot-ico"><Arrow dir="ne" /></span></a>
-                      : <button className="btn btn-dark sm magnetic" onClick={open}>View screens <span className="dot-ico"><Arrow /></span></button>}
-                  </div>
-                </div>
-              </div>
-              {p.visual.type === 'compare'
-                ? <div className="wkc-vis" data-cursor="Drag"><Visual v={p.visual} /><button className="vis-expand mono" onClick={open}>⤢ View full size</button></div>
-                : <button className="wkc-vis" data-cursor="View" onClick={open} aria-label={`View ${p.name} screenshots full size`}><Visual v={p.visual} /></button>}
-            </article>
-          );
-        })}
+      <ol className={`wl ${active > -1 ? 'has-active' : ''}`} ref={list} onMouseLeave={() => setActive(-1)}>
+        {projects.map((p, i) => (
+          <li key={p.name} className={`wl-row ${active === i ? 'on' : ''}`}>
+            <button className="wl-btn" onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => onProject(i)} data-cursor="Open">
+              <img className="wl-thumb" src={previewSrc(p.visual)} alt="" loading="lazy" />
+              <span className="wl-n mono">{String(i + 1).padStart(2, '0')}</span>
+              <span className="wl-name">{p.name}{p.featured && <em className="wl-badge mono">Live product</em>}</span>
+              <span className="wl-kind mono">{p.kind}</span>
+              <span className="wl-year mono">{p.year}</span>
+              <span className="wl-arrow" aria-hidden="true"><Arrow /></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div className={`wl-prev ${active > -1 ? 'show' : ''}`} ref={prev} aria-hidden="true">
+        {projects.map((p, i) => <img key={p.name} src={previewSrc(p.visual)} alt="" className={active === i ? 'on' : ''} />)}
       </div>
     </section>
+  );
+}
+
+/* Project details panel (opens from the Work list) */
+function ProjectPanel({ index, onClose, onOpen, onStep }) {
+  const p = index == null ? null : projects[index];
+  useEffect(() => {
+    if (!p) return;
+    window.__lenis?.stop();
+    const key = e => {
+      if (document.querySelector('.lb')) return; // lightbox handles its own keys
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') onStep(1);
+      if (e.key === 'ArrowLeft') onStep(-1);
+    };
+    window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('keydown', key); window.__lenis?.start(); };
+  }, [p, onClose, onStep]);
+  if (!p) return null;
+  const open = () => onOpen({ title: p.name, images: lightboxImages(p.visual) });
+  return (
+    <div className="pp" role="dialog" aria-modal="true" aria-label={p.name} onClick={onClose} data-lenis-prevent>
+      <article className="pp-card" key={p.name} onClick={e => e.stopPropagation()}>
+        <div className="pp-text">
+          <div className="wkc-top mono"><span>{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span><span>{p.featured ? 'Featured product' : p.year}</span></div>
+          <h3>{p.name}</h3>
+          <p className="mono wkc-kind">{p.kind}</p>
+          <p className="pp-blurb">{p.blurb}</p>
+          <div className="tags">{p.tags.map(t => <span key={t}>{t}</span>)}</div>
+          <div className="wkc-foot">
+            <div className="wkc-stat"><strong>{p.stat.value}</strong><span className="mono">{p.stat.label}</span></div>
+            {p.link
+              ? <a className="btn btn-dark sm" href={p.link.href} target="_blank" rel="noreferrer">{p.link.label} <span className="dot-ico"><Arrow dir="ne" /></span></a>
+              : <button className="btn btn-dark sm" onClick={open}>View screens <span className="dot-ico"><Arrow /></span></button>}
+          </div>
+          <div className="pp-steps mono">
+            <button onClick={() => onStep(-1)} aria-label="Previous project">← Prev</button>
+            <button onClick={() => onStep(1)} aria-label="Next project">Next →</button>
+          </div>
+        </div>
+        {p.visual.type === 'compare'
+          ? <div className="wkc-vis pp-vis" data-cursor="Drag"><Visual v={p.visual} /><button className="vis-expand mono" onClick={open}>⤢ View full size</button></div>
+          : <button className="wkc-vis pp-vis" data-cursor="View" onClick={open} aria-label={`View ${p.name} screenshots full size`}><Visual v={p.visual} /></button>}
+        <button className="pp-close" onClick={onClose} aria-label="Close">✕</button>
+      </article>
+    </div>
   );
 }
 
@@ -308,7 +370,7 @@ function Lightbox({ data, onClose }) {
       if (e.key === 'ArrowLeft') setI(n => Math.max(n - 1, 0));
     };
     window.addEventListener('keydown', key);
-    return () => { window.removeEventListener('keydown', key); window.__lenis?.start(); };
+    return () => { window.removeEventListener('keydown', key); if (!document.querySelector('.pp')) window.__lenis?.start(); };
   }, [data, onClose]);
   if (!data) return null;
   const img = data.images[i];
@@ -638,23 +700,8 @@ function useMotion(root) {
         gsap.to(o, { v: num, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => { el.textContent = Math.round(o.v) + suffix; } });
       });
 
-      /* 8. stacked cards: shrink + dim (desktop), inner parallax, content stagger */
-      const wide = window.matchMedia('(min-width: 1101px)').matches;
-      const cards = gsap.utils.toArray('.wkc');
-      cards.forEach((card, i) => {
-        gsap.from(card.querySelectorAll('.wkc-text > *'), { y: 30, opacity: 0, duration: .9, ease: 'power3.out', stagger: .06, scrollTrigger: { trigger: card, start: 'top 75%' } });
-        const img = card.querySelector('.vis-img img');
-        if (img) gsap.fromTo(img, { scale: 1.12, yPercent: 6 }, { scale: 1, yPercent: -2, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 20%', scrub: true } });
-        const lines = card.querySelectorAll('.ln, .msg');
-        if (lines.length) gsap.from(lines, { opacity: 0, x: -12, duration: .45, stagger: .09, ease: 'power2.out', scrollTrigger: { trigger: card, start: 'top 65%' } });
-        const bars = card.querySelectorAll('.bars span');
-        if (bars.length) gsap.from(bars, { width: 0, duration: 1, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: card, start: 'top 55%' } });
-        if (i === cards.length - 1 || !wide) return;
-        gsap.to(card, {
-          scale: .94, filter: 'brightness(0.9)', rotateX: 3, ease: 'none',
-          scrollTrigger: { trigger: cards[i + 1], start: 'top 75%', end: 'top 15%', scrub: true },
-        });
-      });
+      /* 8. work rows slide in one by one, their lines draw across */
+      gsap.from('.wl-row', { y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: '.wl', start: 'top 85%' } });
 
       /* 9. process: line draws, cards flip in */
       gsap.from('.proc-line', { scaleX: 0, ease: 'none', scrollTrigger: { trigger: '.proc-list', start: 'top 80%', end: 'bottom 60%', scrub: true } });
@@ -724,33 +771,19 @@ function useMotion(root) {
         });
       }
 
-      /* 13. collage: pop in, then drift at different speeds */
-      gsap.from('.cl', { scale: .6, opacity: 0, rotate: () => gsap.utils.random(-14, 14), duration: 1.3, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: '.meet', start: 'top 75%' } });
-      gsap.utils.toArray('.cl').forEach(el => {
-        gsap.to(el, { y: () => parseFloat(el.dataset.speed) * 420, rotate: `+=${parseFloat(el.dataset.speed) * 10}`, ease: 'none', scrollTrigger: { trigger: '.meet', start: 'top bottom', end: 'bottom top', scrub: true } });
-      });
-
-      /* 14. curtain wipe on project visuals + number roll + terminal slide */
-      gsap.utils.toArray('.wkc').forEach(card => {
-        const st = { trigger: card, start: 'top 70%' };
-        gsap.fromTo(card.querySelector('.wkc-vis'), { clipPath: 'inset(0% 100% 0% 0% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 1.3, ease: 'expo.inOut', scrollTrigger: st });
-        gsap.from(card.querySelector('.roll-in'), { yPercent: 110, duration: .9, ease: 'expo.out', scrollTrigger: st });
-        const fl = card.querySelector('.duo-float');
-        if (fl) gsap.from(fl, { y: 140, rotate: 8, opacity: 0, duration: 1.2, ease: 'expo.out', delay: .55, scrollTrigger: st });
-        const term = card.querySelector('.shot-term');
-        if (term) gsap.from(term, { y: 120, opacity: 0, duration: 1.1, ease: 'expo.out', delay: .5, scrollTrigger: st });
-        const tags = card.querySelectorAll('.cmp-tag');
-        if (tags.length) gsap.from(tags, { y: -20, opacity: 0, duration: .6, stagger: .1, delay: .8, scrollTrigger: st });
-      });
-      // compare slider: sweep once to show it can be dragged
-      const cmp = document.querySelector('.vis-compare');
-      if (cmp) {
-        const o = { p: 50 };
-        gsap.timeline({ scrollTrigger: { trigger: cmp, start: 'top 55%' }, delay: 1 })
-          .to(o, { p: 18, duration: .9, ease: 'power2.inOut', onUpdate: () => cmp.style.setProperty('--pos', `${o.p}%`) })
-          .to(o, { p: 82, duration: 1.1, ease: 'power2.inOut', onUpdate: () => cmp.style.setProperty('--pos', `${o.p}%`) })
-          .to(o, { p: 50, duration: .8, ease: 'power2.inOut', onUpdate: () => cmp.style.setProperty('--pos', `${o.p}%`) });
-        cmp.addEventListener('pointerdown', () => cmp.style.removeProperty('--pos'), { once: true });
+      /* 13. collage: screenshots stay hidden until the mouse is over the headline */
+      const stage = document.querySelector('.meet-stage');
+      if (stage && fine) {
+        const cls = [...stage.querySelectorAll('.cl')];
+        const on = () => stage.classList.add('is-on');
+        const off = () => { stage.classList.remove('is-on'); cls.forEach(c => { c.style.translate = ''; }); };
+        const mv = e => {
+          const r = stage.getBoundingClientRect();
+          const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
+          cls.forEach(c => { const k = parseFloat(c.dataset.speed) * -90; c.style.translate = `${dx * k}px ${dy * k}px`; });
+        };
+        stage.addEventListener('mouseenter', on); stage.addEventListener('mouseleave', off); stage.addEventListener('mousemove', mv);
+        cleanups.push(() => { stage.removeEventListener('mouseenter', on); stage.removeEventListener('mouseleave', off); stage.removeEventListener('mousemove', mv); });
       }
 
       /* 15. page turns dark while the process section is on screen */
@@ -822,6 +855,9 @@ export default function App() {
   const [theme, setTheme] = useTheme();
   const [lb, setLb] = useState(null);
   const closeLb = useCallback(() => setLb(null), []);
+  const [proj, setProj] = useState(null);
+  const closeProj = useCallback(() => setProj(null), []);
+  const stepProj = useCallback(d => setProj(i => (i + d + projects.length) % projects.length), []);
   useMotion(root);
   return (
     <div ref={root}>
@@ -836,7 +872,7 @@ export default function App() {
         <Marquee />
         <Meet />
         <Intro />
-        <Work onOpen={setLb} />
+        <Work onProject={setProj} />
         <Skills />
         <Process />
         <About />
@@ -845,6 +881,7 @@ export default function App() {
         <Closing />
       </main>
       <Footer theme={theme} setTheme={setTheme} />
+      <ProjectPanel index={proj} onClose={closeProj} onOpen={setLb} onStep={stepProj} />
       <Lightbox data={lb} onClose={closeLb} />
     </div>
   );
