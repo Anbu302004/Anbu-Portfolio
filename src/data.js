@@ -35,8 +35,8 @@ export const projects = [
     featured: true,
     visual: {
       type: 'duo',
-      main: { src: 'img/talk2db.webp', alt: 'Talk2DB chat home — ask a database question' },
-      float: { src: 'img/talk2db-app.webp', alt: 'Talk2DB install page — iPhone, Android and desktop' },
+      main: { src: 'img/talk2db.webp', alt: 'Talk2DB chat home — ask a database question', label: 'Chat' },
+      float: { src: 'img/talk2db-app.webp', alt: 'Talk2DB install page — iPhone, Android and desktop', label: 'Get the app' },
     },
   },
   {

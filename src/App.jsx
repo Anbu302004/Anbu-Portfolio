@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -85,6 +85,9 @@ function Hero() {
       </div>
 
       <aside className="hero-panel">
+        <nav className="panel-nav" aria-label="Sections">
+          <a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#resume">Résumé</a>
+        </nav>
         <p className="hero-intro">
           Hi, I'm <em>Anbu</em>. I build <em>backends that hold up</em> and interfaces that feel <em>considered</em> — with AI wired in where it actually helps.
         </p>
@@ -248,7 +251,13 @@ function Visual({ v }) {
 }
 
 /* ---------- Work ---------- */
-function Work() {
+const lightboxImages = v => {
+  if (v.type === 'compare') return [v.before, v.after];
+  if (v.type === 'duo') return [v.main, v.float];
+  return [{ src: v.src, alt: v.alt }];
+};
+
+function Work({ onOpen }) {
   return (
     <section className="work wrap" id="work">
       <div className="sec-head">
@@ -256,24 +265,66 @@ function Work() {
         <p className="sec-side">Live products, real client work at P9, and the side projects that taught me the most. <a className="link-u" href={profile.github} target="_blank" rel="noreferrer">All code on GitHub</a></p>
       </div>
       <div className="stack">
-        {projects.map((p, i) => (
-          <article className="wkc" key={p.name} style={{ '--i': i }}>
-            <div className="wkc-text">
-              <div className="wkc-top mono"><span><span className="roll"><span className="roll-in">{String(i + 1).padStart(2, '0')}</span></span> / {String(projects.length).padStart(2, '0')}</span><span>{p.featured ? 'Featured product' : p.year}</span></div>
-              <h3>{p.name}</h3>
-              <p className="mono wkc-kind">{p.kind}</p>
-              <p className="wkc-blurb">{p.blurb}</p>
-              <div className="tags">{p.tags.map(t => <span key={t}>{t}</span>)}</div>
-              <div className="wkc-stat"><strong>{p.stat.value}</strong><span className="mono">{p.stat.label}</span></div>
-              {p.link && <a className="btn btn-dark sm magnetic" href={p.link.href} target="_blank" rel="noreferrer">{p.link.label} <span className="dot-ico"><Arrow dir="ne" /></span></a>}
-            </div>
-            <div className="wkc-vis" data-cursor={p.visual.type === 'compare' ? 'Drag' : 'Look'}>
-              <Visual v={p.visual} />
-            </div>
-          </article>
-        ))}
+        {projects.map((p, i) => {
+          const open = () => onOpen({ title: p.name, images: lightboxImages(p.visual) });
+          return (
+            <article className="wkc" key={p.name} style={{ '--i': i }}>
+              <div className="wkc-text">
+                <div className="wkc-top mono"><span><span className="roll"><span className="roll-in">{String(i + 1).padStart(2, '0')}</span></span> / {String(projects.length).padStart(2, '0')}</span><span>{p.featured ? 'Featured product' : p.year}</span></div>
+                <h3>{p.name}</h3>
+                <p className="mono wkc-kind">{p.kind}</p>
+                <p className="wkc-blurb">{p.blurb}</p>
+                <div className="tags">{p.tags.map(t => <span key={t}>{t}</span>)}</div>
+                <div className="wkc-foot">
+                  <div className="wkc-stat"><strong>{p.stat.value}</strong><span className="mono">{p.stat.label}</span></div>
+                  <div className="wkc-actions">
+                    {p.link
+                      ? <a className="btn btn-dark sm magnetic" href={p.link.href} target="_blank" rel="noreferrer">{p.link.label} <span className="dot-ico"><Arrow dir="ne" /></span></a>
+                      : <button className="btn btn-dark sm magnetic" onClick={open}>View screens <span className="dot-ico"><Arrow /></span></button>}
+                  </div>
+                </div>
+              </div>
+              {p.visual.type === 'compare'
+                ? <div className="wkc-vis" data-cursor="Drag"><Visual v={p.visual} /><button className="vis-expand mono" onClick={open}>⤢ View full size</button></div>
+                : <button className="wkc-vis" data-cursor="View" onClick={open} aria-label={`View ${p.name} screenshots full size`}><Visual v={p.visual} /></button>}
+            </article>
+          );
+        })}
       </div>
     </section>
+  );
+}
+
+/* ---------- Lightbox ---------- */
+function Lightbox({ data, onClose }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    setI(0);
+    if (!data) return;
+    window.__lenis?.stop();
+    const key = e => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') setI(n => Math.min(n + 1, data.images.length - 1));
+      if (e.key === 'ArrowLeft') setI(n => Math.max(n - 1, 0));
+    };
+    window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('keydown', key); window.__lenis?.start(); };
+  }, [data, onClose]);
+  if (!data) return null;
+  const img = data.images[i];
+  return (
+    <div className="lb" role="dialog" aria-modal="true" aria-label={data.title} onClick={onClose} data-lenis-prevent>
+      <div className="lb-top" onClick={e => e.stopPropagation()}>
+        <span className="lb-title">{data.title}{img.label ? <em className="mono"> · {img.label}</em> : null}</span>
+        <button className="lb-close" onClick={onClose} aria-label="Close">✕</button>
+      </div>
+      <img className="lb-img" src={img.src} alt={img.alt} onClick={e => e.stopPropagation()} />
+      {data.images.length > 1 && (
+        <div className="lb-nav" onClick={e => e.stopPropagation()}>
+          {data.images.map((m, n) => <button key={n} className={n === i ? 'on' : ''} onClick={() => setI(n)}>{m.label || `Screen ${n + 1}`}</button>)}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -415,16 +466,28 @@ function Faq() {
 
 /* ---------- Closing + footer ---------- */
 function Closing() {
+  const [hi, setHi] = useState(false);
   return (
-    <section className="closing">
-      <div className="grain" aria-hidden="true" />
-      <div className="closing-in wrap">
-        <p className="mono eyebrow light"><span className="rule" />{profile.status}</p>
+    <section className={`closing wrap-wide ${hi ? 'is-hi' : ''}`} id="contact">
+      <div className="cl-left">
+        <div className="cl-pattern" aria-hidden="true" />
+        <div className="grain" aria-hidden="true" />
         <h2><span className="mask"><span className="mask-in">Your next build</span></span> <span className="mask"><span className="mask-in">starts with <b>one</b></span></span> <span className="mask"><span className="mask-in"><b>short email.</b></span></span></h2>
-        <div className="closing-btns">
-          <a className="btn btn-light magnetic" href={`mailto:${profile.email}`}>Write to me <span className="dot-ico"><Arrow /></span></a>
-          <a className="mono closing-mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <div className="cl-bottom">
+          <a className="btn btn-accent magnetic" href={`mailto:${profile.email}`}
+            onMouseEnter={() => setHi(true)} onMouseLeave={() => setHi(false)} onFocus={() => setHi(true)} onBlur={() => setHi(false)}>
+            Write to me <span className="dot-ico"><Arrow /></span>
+          </a>
+          <div className="cl-meta mono">
+            <span className="cl-avail"><span className="pulse" />{profile.status}</span>
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          </div>
         </div>
+      </div>
+      <div className="cl-right" aria-hidden="true">
+        <div className="grain" />
+        <span className="cl-bubble">Hey! Let's talk <i>👋</i></span>
+        <img src="img/anbu-cutout.webp" alt="" loading="lazy" />
       </div>
     </section>
   );
@@ -447,13 +510,17 @@ function Footer({ theme, setTheme }) {
     <footer className="ft">
       <div className="wrap ft-in">
         <div className="ft-brand">
-          <span className="ft-name">{profile.first.toUpperCase().split('').map((c, i) => <span key={i} className="ft-char">{c}</span>)}</span>
-          <p>{profile.role} · {profile.location}</p>
+          <p className="mono eyebrow"><span className="pulse" />{profile.status}</p>
+          <p className="ft-line">{profile.role}<br />{profile.location}</p>
+          <a className="link-u" href={`mailto:${profile.email}`}>{profile.email}</a>
         </div>
         <div className="ft-cols">
           <div><p className="mono eyebrow">Site</p><a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#resume">Résumé</a></div>
           <div><p className="mono eyebrow">Elsewhere</p><a href={profile.github} target="_blank" rel="noreferrer">GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></div>
         </div>
+      </div>
+      <div className="ft-name" aria-label={profile.first}>
+        {profile.first.split('').map((c, i) => <span key={i} className="ft-char" aria-hidden="true">{c}</span>)}
       </div>
       <div className="wrap ft-bottom mono">
         <span>© {new Date().getFullYear()} {profile.name}</span>
@@ -479,12 +546,13 @@ function useMotion(root) {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
+    window.__lenis = lenis;
 
-    // header hides on scroll down, returns on scroll up
+    // like the reference: the floating menu appears only once you scroll
     const hd = document.querySelector('.hd');
-    lenis.on('scroll', ({ scroll, direction }) => {
-      hd.classList.toggle('is-hidden', scroll > 400 && direction === 1);
-    });
+    const setTop = y => hd.classList.toggle('is-top', y < 160);
+    setTop(window.scrollY);
+    lenis.on('scroll', ({ scroll }) => setTop(scroll));
 
     const ctx = gsap.context(() => {
       /* 1. loader → hero entrance */
@@ -498,7 +566,7 @@ function useMotion(root) {
         .from('.hn-char', { yPercent: 110, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .07 }, '<.1')
         .from('.hero-portrait', { y: 160, opacity: 0, duration: 1.4, ease: 'expo.out' }, '<.15')
         .from('.tag-open, .tag-close', { opacity: 0, duration: .6 }, '<.4')
-        .from('.hero-panel > *, .hero-foot > *, .hd > *', { y: 26, opacity: 0, duration: .9, ease: 'power3.out', stagger: .07 }, '<.1')
+        .from('.hero-panel > *, .hero-foot > *, .hd-logo, .menu-btn', { y: 26, opacity: 0, duration: .9, ease: 'power3.out', stagger: .07, clearProps: 'transform,opacity' }, '<.1')
         .from('.scroll-hint', { opacity: 0, duration: .6 }, '<.5');
 
       // typewriter on the hero eyebrow
@@ -555,7 +623,7 @@ function useMotion(root) {
       });
       stagger('.chips', { y: 20, stagger: .04, duration: .6 });
       stagger('.three');
-      stagger('.sk-grid', { y: 80, rotate: 2 });
+      stagger('.sk-grid', { y: 60 });
       stagger('.faq-list', { y: 30, stagger: .06 });
       stagger('.certs', { y: 20 });
       gsap.utils.toArray('.rv, .sec-side, .cv-btns').forEach(el => gsap.from(el, { y: 30, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
@@ -569,7 +637,8 @@ function useMotion(root) {
         gsap.to(o, { v: num, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => { el.textContent = Math.round(o.v) + suffix; } });
       });
 
-      /* 8. stacked cards: shrink + dim, inner parallax, content stagger */
+      /* 8. stacked cards: shrink + dim (desktop), inner parallax, content stagger */
+      const wide = window.matchMedia('(min-width: 1101px)').matches;
       const cards = gsap.utils.toArray('.wkc');
       cards.forEach((card, i) => {
         gsap.from(card.querySelectorAll('.wkc-text > *'), { y: 30, opacity: 0, duration: .9, ease: 'power3.out', stagger: .06, scrollTrigger: { trigger: card, start: 'top 75%' } });
@@ -579,7 +648,7 @@ function useMotion(root) {
         if (lines.length) gsap.from(lines, { opacity: 0, x: -12, duration: .45, stagger: .09, ease: 'power2.out', scrollTrigger: { trigger: card, start: 'top 65%' } });
         const bars = card.querySelectorAll('.bars span');
         if (bars.length) gsap.from(bars, { width: 0, duration: 1, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: card, start: 'top 55%' } });
-        if (i === cards.length - 1) return;
+        if (i === cards.length - 1 || !wide) return;
         gsap.to(card, {
           scale: .94, filter: 'brightness(0.9)', rotateX: 3, ease: 'none',
           scrollTrigger: { trigger: cards[i + 1], start: 'top 75%', end: 'top 15%', scrub: true },
@@ -595,9 +664,9 @@ function useMotion(root) {
       gsap.fromTo('.about-img img', { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.about-img', start: 'top bottom', end: 'bottom top', scrub: true } });
 
       /* 11. closing + footer */
-      gsap.fromTo('.closing', { clipPath: 'inset(8% 6% 8% 6% round 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 32px)', ease: 'none', scrollTrigger: { trigger: '.closing', start: 'top bottom', end: 'top 35%', scrub: true } });
-      gsap.fromTo('.closing', { '--hello': '30%' }, { '--hello': '-10%', ease: 'none', scrollTrigger: { trigger: '.closing', start: 'top bottom', end: 'bottom top', scrub: true } });
-      gsap.from('.ft-char', { yPercent: 100, opacity: 0, duration: 1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: '.ft', start: 'top 80%' } });
+      gsap.from('.cl-left, .cl-right', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: '.closing', start: 'top 85%' } });
+      gsap.from('.cl-right img', { yPercent: 25, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.closing', start: 'top 75%' } });
+      gsap.fromTo('.ft-char', { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: '.ft-name', start: 'top bottom' } });
 
       /* 12. custom cursor + magnetic buttons + tilt cards (mouse only) */
       if (fine) {
@@ -625,6 +694,21 @@ function useMotion(root) {
           el.addEventListener('mousemove', m); el.addEventListener('mouseleave', l);
           cleanups.push(() => { el.removeEventListener('mousemove', m); el.removeEventListener('mouseleave', l); });
         });
+
+        // footer name: letters near the mouse turn thin, far ones stay heavy
+        const ftName = document.querySelector('.ft-name');
+        if (ftName) {
+          const chars = [...ftName.querySelectorAll('.ft-char')];
+          const fm = e => chars.forEach(c => {
+            const r = c.getBoundingClientRect();
+            const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+            const t = Math.max(0, 1 - d / (r.width * 1.4));
+            c.style.fontWeight = Math.round(900 - 800 * t);
+          });
+          const fl = () => chars.forEach(c => { c.style.fontWeight = ''; });
+          ftName.addEventListener('mousemove', fm); ftName.addEventListener('mouseleave', fl);
+          cleanups.push(() => { ftName.removeEventListener('mousemove', fm); ftName.removeEventListener('mouseleave', fl); });
+        }
 
         document.querySelectorAll('.tilt').forEach(el => {
           const m = e => {
@@ -672,7 +756,7 @@ function useMotion(root) {
       ScrollTrigger.create({ trigger: '.proc', start: 'top 55%', end: 'bottom 45%', toggleClass: { targets: 'body', className: 'is-dark' } });
 
       /* 16. nav links: colour wipe, jump, wipe away */
-      document.querySelectorAll('.dock a[href^="#"], .ft-cols a[href^="#"], .hd-logo').forEach(a => {
+      document.querySelectorAll('.dock a[href^="#"], .panel-nav a, .ft-cols a[href^="#"], .ft-bottom a[href^="#"], .hd-logo').forEach(a => {
         const go = e => {
           const target = document.querySelector(a.getAttribute('href'));
           if (!target) return;
@@ -699,7 +783,7 @@ function useMotion(root) {
       gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
     }, root);
 
-    return () => { ctx.revert(); cleanups.forEach(f => f()); gsap.ticker.remove(raf); lenis?.destroy(); };
+    return () => { ctx.revert(); cleanups.forEach(f => f()); gsap.ticker.remove(raf); lenis?.destroy(); window.__lenis = null; };
   }, [root]);
 }
 
@@ -731,6 +815,8 @@ function useTheme() {
 export default function App() {
   const root = useRef(null);
   const [theme, setTheme] = useTheme();
+  const [lb, setLb] = useState(null);
+  const closeLb = useCallback(() => setLb(null), []);
   useMotion(root);
   return (
     <div ref={root}>
@@ -745,7 +831,7 @@ export default function App() {
         <Marquee />
         <Meet />
         <Intro />
-        <Work />
+        <Work onOpen={setLb} />
         <Skills />
         <Process />
         <About />
@@ -754,6 +840,7 @@ export default function App() {
         <Closing />
       </main>
       <Footer theme={theme} setTheme={setTheme} />
+      <Lightbox data={lb} onClose={closeLb} />
     </div>
   );
 }
